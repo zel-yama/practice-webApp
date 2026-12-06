@@ -1,0 +1,51 @@
+from datetime import datetime
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+EnglishLevel = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class UserRegister(BaseModel):
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    english_level: EnglishLevel
+    email: str = Field(max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This field cannot be empty.")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not EMAIL_PATTERN.match(cleaned):
+            raise ValueError("Please enter a valid email address.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def passwords_must_match(self) -> "UserRegister":
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match.")
+        return self
+
+
+class UserRead(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    english_level: EnglishLevel
+    email: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

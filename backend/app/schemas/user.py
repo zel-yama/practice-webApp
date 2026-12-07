@@ -6,6 +6,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 EnglishLevel = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
 
+InterestTopic = Literal[
+    "technology",
+    "business",
+    "science",
+    "sports",
+    "health",
+    "entertainment",
+    "world",
+    "travel",
+]
+
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -13,6 +24,7 @@ class UserRegister(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     english_level: EnglishLevel
+    interests: list[InterestTopic] = Field(min_length=1, max_length=8)
     email: str = Field(max_length=255)
     password: str = Field(min_length=8, max_length=128)
     confirm_password: str = Field(min_length=8, max_length=128)
@@ -24,6 +36,15 @@ class UserRegister(BaseModel):
         if not cleaned:
             raise ValueError("This field cannot be empty.")
         return cleaned
+
+    @field_validator("interests")
+    @classmethod
+    def deduplicate_interests(cls, value: list[InterestTopic]) -> list[InterestTopic]:
+        # Remove duplicate topics while keeping the user's original order.
+        unique_interests = list(dict.fromkeys(value))
+        if not unique_interests:
+            raise ValueError("Please select at least one interest.")
+        return unique_interests
 
     @field_validator("email")
     @classmethod
@@ -45,6 +66,7 @@ class UserRead(BaseModel):
     first_name: str
     last_name: str
     english_level: EnglishLevel
+    interests: list[str]
     email: str
     created_at: datetime
 

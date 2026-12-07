@@ -23,6 +23,7 @@ def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> User:
         first_name=payload.first_name,
         last_name=payload.last_name,
         english_level=payload.english_level,
+        interests=list(payload.interests),
         email=payload.email,
         password_hash=hash_password(payload.password),
     )

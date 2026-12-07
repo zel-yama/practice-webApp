@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Practice WebApp — English Practice",
-  description: "Practice English comfortably with AI-assisted tools.",
+  title: "Practice WebApp — Comfortable Language Practice",
+  description:
+    "Practice speaking, writing, listening, and reading a new language comfortably without boring drills.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className="h-full scroll-smooth antialiased"
+    >
       <body
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-neutral-100 text-black"

@@ -13,10 +13,22 @@ const ENGLISH_LEVELS = [
   { value: "C2", label: "C2 — Proficient" },
 ] as const;
 
+const INTEREST_OPTIONS = [
+  { value: "technology", label: "Technology" },
+  { value: "business", label: "Business" },
+  { value: "science", label: "Science" },
+  { value: "sports", label: "Sports" },
+  { value: "health", label: "Health" },
+  { value: "entertainment", label: "Entertainment" },
+  { value: "world", label: "World" },
+  { value: "travel", label: "Travel" },
+] as const;
+
 type RegisterForm = {
   first_name: string;
   last_name: string;
   english_level: string;
+  interests: string[];
   email: string;
   password: string;
   confirm_password: string;
@@ -27,6 +39,7 @@ type RegisteredUser = {
   first_name: string;
   last_name: string;
   english_level: string;
+  interests: string[];
   email: string;
 };
 
@@ -34,6 +47,7 @@ const INITIAL_FORM: RegisterForm = {
   first_name: "",
   last_name: "",
   english_level: "B1",
+  interests: [],
   email: "",
   password: "",
   confirm_password: "",
@@ -55,9 +69,24 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
+  function toggleInterest(topic: string) {
+    setForm((prev) => {
+      const exists = prev.interests.includes(topic);
+      const interests = exists
+        ? prev.interests.filter((item) => item !== topic)
+        : [...prev.interests, topic];
+      return { ...prev, interests };
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    if (form.interests.length === 0) {
+      setError("Please select at least one interest for your News tab.");
+      return;
+    }
 
     if (form.password.length < 8) {
       setError("Password must be at least 8 characters long.");
@@ -118,6 +147,14 @@ export default function RegisterPage() {
                 Account created for <span className="font-medium text-black">{createdUser.email}</span>{" "}
                 at English level <span className="font-medium text-black">{createdUser.english_level}</span>.
               </p>
+              {createdUser.interests.length > 0 && (
+                <p className="mt-2 text-xs text-neutral-600">
+                  News interests:{" "}
+                  <span className="font-medium capitalize text-black">
+                    {createdUser.interests.join(", ")}
+                  </span>
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -199,6 +236,35 @@ export default function RegisterPage() {
                 ))}
               </select>
             </div>
+
+            <fieldset>
+              <legend className="mb-1 block text-xs font-medium uppercase tracking-wide text-neutral-700">
+                Interests (for your News tab)
+              </legend>
+              <p className="mb-2.5 text-xs text-neutral-500">
+                Choose at least one topic so we can recommend news you enjoy reading.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {INTEREST_OPTIONS.map((topic) => {
+                  const isSelected = form.interests.includes(topic.value);
+                  return (
+                    <button
+                      key={topic.value}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => toggleInterest(topic.value)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                        isSelected
+                          ? "border-black bg-black text-white"
+                          : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                      }`}
+                    >
+                      {topic.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             <div>
               <label

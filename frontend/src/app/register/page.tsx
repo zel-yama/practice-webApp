@@ -156,13 +156,21 @@ export default function RegisterPage() {
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setCreatedUser(null)}
-              className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
-            >
-              Register another account
-            </button>
+            <div className="flex flex-col gap-2">
+              <Link
+                href="/login"
+                className="w-full rounded-lg bg-black px-4 py-2.5 text-center text-sm font-medium text-white transition hover:bg-neutral-800"
+              >
+                Go to Login
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCreatedUser(null)}
+                className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:border-black"
+              >
+                Register another account
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -332,6 +340,16 @@ export default function RegisterPage() {
             >
               {isSubmitting ? "Creating account..." : "Create Account"}
             </button>
+
+            <p className="pt-2 text-center text-sm text-neutral-600">
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="font-medium text-black underline underline-offset-4 hover:text-neutral-700"
+              >
+                Log in
+              </Link>
+            </p>
           </form>
         )}
       </div>

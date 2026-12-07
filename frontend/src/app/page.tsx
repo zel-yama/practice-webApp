@@ -100,12 +100,20 @@ export default function Home() {
             ))}
           </nav>
 
-          <Link
-            href="/register"
-            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
-          >
-            Create Account
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-black transition hover:border-black"
+            >
+              Log In
+            </Link>
+            <Link
+              href="/register"
+              className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
+            >
+              Create Account
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -344,6 +352,9 @@ export default function Home() {
             <a href="#features" className="transition hover:text-black">
               Features
             </a>
+            <Link href="/login" className="transition hover:text-black">
+              Log In
+            </Link>
             <Link href="/register" className="transition hover:text-black">
               Register
             </Link>

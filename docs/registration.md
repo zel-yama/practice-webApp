@@ -12,6 +12,7 @@ A complete registration flow using a clean **black-and-white (monochrome)** desi
   - First Name
   - Last Name
   - English Level (`A1` to `C2`)
+  - Interests (at least 1 topic from `technology`, `business`, `science`, `sports`, `health`, `entertainment`, `world`, `travel` — used later to personalize the News tab)
   - Email
   - Password (minimum 8 characters)
   - Confirm Password (must match Password)
@@ -48,6 +49,7 @@ Frontend shows confirmation message with user's name, email, and level
 An ORM lets you define a PostgreSQL table as a normal Python class (`User`) instead of writing raw SQL queries by hand.
 
 - `__tablename__ = "users"` sets the table name in PostgreSQL.
+- `interests: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)` stores the user's selected news topics directly as a JSON list (for example `["technology", "science"]`), keeping the schema simple without needing a separate join table.
 - `email` has `unique=True` and `index=True` so PostgreSQL guarantees no two accounts share the same email and lookups stay fast.
 - We store `password_hash` (never the raw password).
 - `User` is imported in `backend/app/models/__init__.py` so Alembic automatically knows about the table.
@@ -68,8 +70,10 @@ Never store plain-text passwords in a database — if the database is leaked, at
 Pydantic checks incoming JSON before your route function even runs, and shapes outgoing JSON safely.
 
 - **`EnglishLevel = Literal["A1", "A2", "B1", "B2", "C1", "C2"]`**: Only allows standard CEFR English levels. Any other value is rejected automatically with `422 Unprocessable Entity`.
+- **`InterestTopic = Literal[...]`**: Restricts interests to clean news categories (`technology`, `business`, `science`, `sports`, `health`, `entertainment`, `world`, `travel`) so they can be passed directly to a News API later.
 - **`UserRegister` (input schema)**:
   - Trims whitespace from `first_name` and `last_name` (`@field_validator`).
+  - Requires at least 1 interest (`min_length=1`) and removes duplicates while keeping order (`@field_validator`).
   - Normalizes `email` to lowercase and checks its format (`@field_validator`).
   - Checks that `password == confirm_password` (`@model_validator(mode="after")`).
 - **`UserRead` (output schema)**:
@@ -86,13 +90,13 @@ Pydantic checks incoming JSON before your route function even runs, and shapes o
   - `409 Conflict`: Email is already registered.
   - `422 Unprocessable Entity`: Invalid input (e.g., short password, invalid email, passwords don't match).
 
-### E. Database Migration — `backend/alembic/versions/0001_create_items_and_users_tables.py`
+### E. Database Migrations — `backend/alembic/versions/`
 **Tech: Alembic**
 
-Defining a Python model in SQLAlchemy does not automatically create the table in PostgreSQL. **Alembic** tracks schema changes as versioned Python files ("migrations"):
+Defining a Python model in SQLAlchemy does not automatically create or update tables in PostgreSQL. **Alembic** tracks schema changes as versioned Python files ("migrations"):
 
-- `upgrade()` creates the `items` and `users` tables.
-- `downgrade()` drops them if you ever need to roll back.
+- `0001_create_items_and_users_tables.py`: `upgrade()` creates the `items` and `users` tables; `downgrade()` drops them.
+- `0002_add_user_interests.py`: `upgrade()` adds the `interests` JSON column to `users` (with default `'[]'` so any existing accounts migrate safely); `downgrade()` drops the column.
 
 ---
 
@@ -103,7 +107,7 @@ Defining a Python model in SQLAlchemy does not automatically create the table in
 
 - **File-based routing**: Placing `page.tsx` inside `src/app/register/` automatically creates the `/register` URL.
 - **`"use client"`**: In Next.js App Router, components run on the server by default. Because our form uses interactive React state (`useState`) and browser events (`onChange`, `onSubmit`), we mark the file `"use client"`.
-- **Simple state design**: Instead of writing 6 separate `useState` hooks, all 6 inputs live in one `form` state object updated by a single `handleChange` function. This keeps the code short and avoids duplication.
+- **Simple state design**: Instead of writing separate `useState` hooks for every field, all inputs (including `interests: string[]`) live in one `form` state object updated by `handleChange` and a small `toggleInterest` helper for the multi-select topic chips. This keeps the code short and avoids duplication.
 - **Black-and-white palette**: Styled strictly with Tailwind CSS neutral/monochrome classes (`bg-neutral-100`, `bg-white`, `border-neutral-300`, `text-black`, `bg-black`, `text-white`).
 
 ### B. Home Page & Layout — `frontend/src/app/page.tsx`, `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css`
@@ -159,6 +163,7 @@ ports:
        "first_name": "Alex",
        "last_name": "Martin",
        "english_level": "B1",
+       "interests": ["technology", "science"],
        "email": "alex@example.com",
        "password": "password123",
        "confirm_password": "password123"

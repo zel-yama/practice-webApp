@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type PracticeModeId = "speaking" | "writing" | "listening" | "news";
+type PracticeModeId = "speaking" | "writing" | "listening" | "reading";
 
 type PracticeMode = {
   id: PracticeModeId;
@@ -68,7 +68,7 @@ const PRACTICE_MODES: PracticeMode[] = [
     },
   },
   {
-    id: "news",
+    id: "reading",
     label: "News",
     title: "Interest-Based Reading",
     summary: "Practice reading with real articles tailored to topics you enjoy.",
@@ -138,7 +138,15 @@ export default function PracticePreview() {
         <div>
           <h3 className="text-base font-semibold text-black">
             {activeMode.title}
-          </h3>
+          </h3>PracticeShell.tsx         # Persistent sidebar + JWT auth check + user context
+└── app/
+    └── (practice)/               # Route Group: shares layout.tsx without changing URLs
+        ├── layout.tsx            # Wraps all practice pages in <PracticeShell>
+        ├── welcome/page.tsx      # /welcome   — Overview, profile summary, JWT inspector
+        ├── reading/page.tsx      # /reading   — Reading Practice (News API + interest chips)
+        ├── speaking/page.tsx     # /speaking  — Speaking Practice (AI conversation)
+        ├── writing/page.tsx      # /writing   — Writing Practice (Daily notes + AI syntax fix)
+        └── listening/page.tsx    # /listening — Listening Practice (Word pronunciation search)
           <p className="mt-1 text-sm text-neutral-600">{activeMode.summary}</p>
         </div>
 

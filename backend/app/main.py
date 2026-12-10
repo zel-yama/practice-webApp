@@ -22,6 +22,7 @@ app.add_middleware(
 app.include_router(api_router, prefix="/api")
 
 
+# Simple welcome endpoint at "/" to confirm the API server is running.
 @app.get("/")
 def root() -> dict[str, str]:
     return {"message": f"Welcome to {settings.app_name}"}

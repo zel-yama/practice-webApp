@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePracticeUser } from "@/components/PracticeShell";
+import { formatCountdown } from "@/lib/auth";
 
 const SKILL_CARDS = [
   {
@@ -36,12 +37,27 @@ const SKILL_CARDS = [
 ];
 
 export default function WelcomePage() {
-  const { user, token, jwtPayload } = usePracticeUser();
+  const {
+    user,
+    token,
+    jwtPayload,
+    secondsUntilExpiry,
+    refreshLeadSeconds,
+    hasRefreshToken,
+    isRefreshing,
+    refreshCount,
+    lastRefreshedAt,
+    refreshError,
+    refreshSession,
+  } = usePracticeUser();
   const [showTokenDetails, setShowTokenDetails] = useState(false);
 
   const expiresAtText = jwtPayload?.exp
     ? new Date(jwtPayload.exp * 1000).toLocaleString()
     : "Unknown";
+  const lastRefreshedText = lastRefreshedAt
+    ? new Date(lastRefreshedAt).toLocaleTimeString()
+    : "Not yet refreshed";
 
   return (
     <div className="space-y-8">
@@ -142,22 +158,75 @@ export default function WelcomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-black">
-              JWT Session Status
+              JWT Session Status &amp; Auto-Refresh Timer
             </h2>
             <p className="mt-0.5 text-xs text-neutral-600">
               Verified via <code className="font-mono">GET /api/auth/me</code>{" "}
-              using <code className="font-mono">Authorization: Bearer</code> •
+              and kept alive via{" "}
+              <code className="font-mono">POST /api/auth/refresh</code> •
               Expires {expiresAtText}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowTokenDetails((prev) => !prev)}
-            className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-2 text-xs font-medium text-black transition hover:border-black"
-          >
-            {showTokenDetails ? "Hide JWT Details" : "Inspect JWT"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshSession()}
+              disabled={isRefreshing || !hasRefreshToken}
+              className="rounded-lg border border-black bg-black px-3.5 py-2 text-xs font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-200 disabled:text-neutral-500"
+            >
+              {isRefreshing ? "Refreshing..." : "Refresh Token Now"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTokenDetails((prev) => !prev)}
+              className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-2 text-xs font-medium text-black transition hover:border-black"
+            >
+              {showTokenDetails ? "Hide JWT Details" : "Inspect JWT"}
+            </button>
+          </div>
         </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3.5">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+              Time Until Expiry
+            </p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-black">
+              {secondsUntilExpiry !== null
+                ? formatCountdown(secondsUntilExpiry)
+                : "--:--"}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3.5">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+              Auto-Refresh Trigger
+            </p>
+            <p className="mt-1 text-sm font-medium text-black">
+              {hasRefreshToken
+                ? `At ${formatCountdown(refreshLeadSeconds)} remaining`
+                : "Log in again to enable"}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3.5">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+              Refreshes This Session
+            </p>
+            <p className="mt-1 text-sm font-medium text-black">
+              {refreshCount} ({lastRefreshedText})
+            </p>
+          </div>
+        </div>
+
+        {refreshError && (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border border-black bg-neutral-100 px-3 py-2 text-xs text-black"
+          >
+            Refresh error: {refreshError}
+          </p>
+        )}
 
         {showTokenDetails && (
           <div className="mt-4 space-y-3 border-t border-neutral-200 pt-4">

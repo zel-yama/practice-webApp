@@ -18,6 +18,8 @@ SessionLocal = sessionmaker(
 )
 
 
+# FastAPI dependency that opens a fresh database session for one request,
+# hands it to the route function with `yield`, and always closes it afterward.
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:

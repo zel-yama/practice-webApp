@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "dev-secret-key-change-in-production"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60
+    jwt_refresh_token_expire_days: int = 7
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -18,6 +19,8 @@ class Settings(BaseSettings):
     )
 
 
+# Load settings from environment / .env once and cache the result in memory
+# so we do not re-read the .env file on every incoming HTTP request.
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

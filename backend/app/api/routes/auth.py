@@ -6,18 +6,53 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.security import (
     create_access_token,
+    create_refresh_token,
     decode_access_token,
+    decode_refresh_token,
     hash_password,
     verify_password,
 )
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.user import TokenResponse, UserLogin, UserRead, UserRegister
+from app.schemas.user import (
+    RefreshTokenRequest,
+    TokenResponse,
+    UserLogin,
+    UserRead,
+    UserRegister,
+)
 
 router = APIRouter()
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
+# Helper shared by /login and /refresh to generate a fresh access + refresh token pair
+# along with the safe user profile response.
+def _build_token_response(user: User) -> TokenResponse:
+    """Create a fresh access + refresh token pair for the given user."""
+    settings = get_settings()
+    access_token = create_access_token(
+        user_id=user.id,
+        email=user.email,
+        secret_key=settings.jwt_secret_key,
+        expires_minutes=settings.jwt_access_token_expire_minutes,
+    )
+    refresh_token = create_refresh_token(
+        user_id=user.id,
+        email=user.email,
+        secret_key=settings.jwt_secret_key,
+        expires_days=settings.jwt_refresh_token_expire_days,
+    )
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        token_type="bearer",
+        user=UserRead.model_validate(user),
+    )
+
+
+# FastAPI dependency for protected routes: reads "Authorization: Bearer <token>",
+# verifies the JWT access token, and loads the matching User from PostgreSQL.
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -46,6 +81,8 @@ def get_current_user(
     return user
 
 
+# Register a new user: reject duplicate emails, hash the password, save to PostgreSQL,
+# and return the created user without exposing password_hash.
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> User:
     existing_user = db.scalar(select(User).where(User.email == payload.email))
@@ -69,6 +106,7 @@ def register_user(payload: UserRegister, db: Session = Depends(get_db)) -> User:
     return user
 
 
+# Authenticate a user by email and password, then return a new access + refresh JWT pair.
 @router.post("/login", response_model=TokenResponse)
 def login_user(payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == payload.email))
@@ -78,21 +116,40 @@ def login_user(payload: UserLogin, db: Session = Depends(get_db)) -> TokenRespon
             detail="Invalid email or password.",
         )
 
+    return _build_token_response(user)
+
+
+# Validate a refresh token from the request body and issue a fresh access + refresh token pair
+# so the frontend can keep the user logged in before the access token expires.
+@router.post("/refresh", response_model=TokenResponse)
+def refresh_access_token(
+    payload: RefreshTokenRequest,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Exchange a valid refresh token for a fresh access and refresh token pair."""
+    refresh_error = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired refresh token.",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
     settings = get_settings()
-    access_token = create_access_token(
-        user_id=user.id,
-        email=user.email,
-        secret_key=settings.jwt_secret_key,
-        expires_minutes=settings.jwt_access_token_expire_minutes,
-    )
+    try:
+        token_payload = decode_refresh_token(
+            payload.refresh_token, settings.jwt_secret_key
+        )
+        user_id = int(token_payload["sub"])
+    except (ValueError, KeyError, TypeError):
+        raise refresh_error
 
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
-        user=UserRead.model_validate(user),
-    )
+    user = db.get(User, user_id)
+    if user is None:
+        raise refresh_error
+
+    return _build_token_response(user)
 
 
+# Protected endpoint that returns the currently logged-in user's profile using get_current_user.
 @router.get("/me", response_model=UserRead)
-def read_curdrent_user(current_user: User = Depends(get_current_user)) -> User:
+def read_current_user(current_user: User = Depends(get_current_user)) -> User:
     return current_user

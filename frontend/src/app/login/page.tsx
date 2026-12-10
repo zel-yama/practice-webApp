@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { type LoginResponse, setToken } from "@/lib/auth";
+import { type LoginResponse, setAuthTokens } from "@/lib/auth";
 
 type LoginForm = {
   email: string;
@@ -40,7 +40,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify(form),
       });
-      setToken(data.access_token);
+      setAuthTokens(data.access_token, data.refresh_token);
       router.push("/welcome");
     } catch (err) {
       setError(

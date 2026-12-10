@@ -7,6 +7,7 @@ from app.db.session import get_db
 router = APIRouter()
 
 
+# Check if the API is alive and can run a simple "SELECT 1" query against PostgreSQL.
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     try:

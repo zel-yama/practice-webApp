@@ -141,7 +141,7 @@ export default function PracticePreview() {
           </h3>PracticeShell.tsx         # Persistent sidebar + JWT auth check + user context
 └── app/
     └── (practice)/               # Route Group: shares layout.tsx without changing URLs
-        ├── layout.tsx            # Wraps all practice pages in <PracticeShell>
+        ├── layout.tsx            # Wraps all practice pages in 
         ├── welcome/page.tsx      # /welcome   — Overview, profile summary, JWT inspector
         ├── reading/page.tsx      # /reading   — Reading Practice (News API + interest chips)
         ├── speaking/page.tsx     # /speaking  — Speaking Practice (AI conversation)

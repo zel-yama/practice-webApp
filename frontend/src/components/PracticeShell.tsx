@@ -16,7 +16,6 @@ import {
   type AuthUser,
   clearToken,
   decodeJwtPayload,
-  formatCountdown,
   getRefreshLeadSeconds,
   getRefreshToken,
   getToken,
@@ -37,14 +36,6 @@ type PracticeContextValue = {
   user: AuthUser;
   token: string;
   jwtPayload: JwtPayload | null;
-  secondsUntilExpiry: number | null;
-  refreshLeadSeconds: number;
-  hasRefreshToken: boolean;
-  isRefreshing: boolean;
-  refreshCount: number;
-  lastRefreshedAt: string | null;
-  refreshError: string | null;
-  refreshSession: () => Promise<boolean>;
   logout: () => void;
 };
 
@@ -66,11 +57,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
   const [jwtPayload, setJwtPayload] = useState<JwtPayload | null>(null);
   const [hasRefreshToken, setHasRefreshToken] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [refreshCount, setRefreshCount] = useState(0);
-  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -85,9 +71,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
       return false;
     }
 
-    setIsRefreshing(true);
-    setRefreshError(null);
-
     try {
       const data = await refreshAuthSession();
       if (!isMountedRef.current) {
@@ -97,17 +80,11 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
       setActiveToken(data.access_token);
       setJwtPayload(decodeJwtPayload(data.access_token));
       setHasRefreshToken(Boolean(data.refresh_token));
-      setLastRefreshedAt(new Date().toISOString());
-      setRefreshCount((prev) => prev + 1);
-      setNowMs(Date.now());
       return true;
-    } catch (err) {
+    } catch {
       if (!isMountedRef.current) {
         return false;
       }
-      const message =
-        err instanceof Error ? err.message : "Could not refresh session.";
-      setRefreshError(message);
 
       // If the current access token is already expired, force a fresh login.
       const currentToken = getToken();
@@ -118,10 +95,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
         router.replace("/login");
       }
       return false;
-    } finally {
-      if (isMountedRef.current) {
-        setIsRefreshing(false);
-      }
     }
   }, [router]);
 
@@ -153,7 +126,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
           setActiveToken(savedToken);
           setJwtPayload(decodeJwtPayload(savedToken));
           setHasRefreshToken(Boolean(savedRefreshToken));
-          setNowMs(Date.now());
           setIsLoading(false);
           return;
         } catch {
@@ -171,9 +143,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
           setActiveToken(refreshed.access_token);
           setJwtPayload(decodeJwtPayload(refreshed.access_token));
           setHasRefreshToken(Boolean(refreshed.refresh_token));
-          setLastRefreshedAt(new Date().toISOString());
-          setRefreshCount(1);
-          setNowMs(Date.now());
           setIsLoading(false);
           return;
         } catch {
@@ -194,22 +163,7 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  // Live 1-second UI countdown clock so remaining token time stays accurate.
-  useEffect(() => {
-    if (!jwtPayload?.exp) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 1000);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [jwtPayload?.exp]);
-
-  // Proactive auto-refresh timer: refreshes the JWT before it expires.
+  // Silent background auto-refresh timer: refreshes the JWT before it expires.
   useEffect(() => {
     if (!jwtPayload?.exp || !hasRefreshToken) {
       return;
@@ -227,7 +181,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
       if (document.visibilityState !== "visible") {
         return;
       }
-      setNowMs(Date.now());
       if (Date.now() >= refreshAtMs) {
         void refreshSession();
       }
@@ -245,9 +198,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
     clearToken();
     router.push("/login");
   }
-
-  const secondsUntilExpiry = getTokenSecondsRemaining(jwtPayload, nowMs);
-  const refreshLeadSeconds = getRefreshLeadSeconds(jwtPayload);
 
   if (isLoading || !user || !token) {
     return (
@@ -270,14 +220,6 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
         user,
         token,
         jwtPayload,
-        secondsUntilExpiry,
-        refreshLeadSeconds,
-        hasRefreshToken,
-        isRefreshing,
-        refreshCount,
-        lastRefreshedAt,
-        refreshError,
-        refreshSession,
         logout: handleLogout,
       }}
     >
@@ -338,35 +280,8 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          {/* Session Timer & Logout Action */}
-          <div className="space-y-3 border-t border-neutral-200 p-4">
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                  Token Timer
-                </span>
-                <span className="rounded-full border border-neutral-300 bg-white px-2 py-0.5 text-[10px] font-medium text-neutral-700">
-                  {isRefreshing
-                    ? "Refreshing..."
-                    : hasRefreshToken
-                      ? "Auto-refresh"
-                      : "Manual"}
-                </span>
-              </div>
-              <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-black">
-                {secondsUntilExpiry !== null
-                  ? formatCountdown(secondsUntilExpiry)
-                  : "--:--"}
-              </p>
-              <p className="mt-0.5 text-[11px] text-neutral-500">
-                {refreshError
-                  ? refreshError
-                  : hasRefreshToken
-                    ? `Refreshes automatically at ${formatCountdown(refreshLeadSeconds)} left`
-                    : "Log in again to enable auto-refresh"}
-              </p>
-            </div>
-
+          {/* Footer Logout Action */}
+          <div className="border-t border-neutral-200 p-4">
             <button
               type="button"
               onClick={handleLogout}

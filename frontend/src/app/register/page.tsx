@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { type LoginResponse, setAuthTokens } from "@/lib/auth";
 
 const ENGLISH_LEVELS = [
   { value: "A1", label: "A1 — Beginner" },
@@ -57,6 +59,7 @@ const INPUT_CLASS =
   "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [form, setForm] = useState<RegisterForm>(INITIAL_FORM);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,6 +108,23 @@ export default function RegisterPage() {
         method: "POST",
         body: JSON.stringify(form),
       });
+
+      // Automatically log in the newly registered user and open their personalized Reading feed.
+      try {
+        const loginData = await apiFetch<LoginResponse>("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: form.email,
+            password: form.password,
+          }),
+        });
+        setAuthTokens(loginData.access_token, loginData.refresh_token);
+        router.push("/reading");
+        return;
+      } catch {
+        // Fallback: if auto-login fails, still show the registration success screen.
+      }
+
       setCreatedUser(user);
       setForm(INITIAL_FORM);
     } catch (err) {

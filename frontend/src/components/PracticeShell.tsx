@@ -26,6 +26,7 @@ import {
 
 const SIDEBAR_LINKS = [
   { href: "/welcome", label: "Overview", badge: "Home" },
+  { href: "/words", label: "Word Buffer", badge: "Vocab" },
   { href: "/reading", label: "Reading", badge: "News" },
   { href: "/speaking", label: "Speaking", badge: "AI" },
   { href: "/writing", label: "Writing", badge: "Syntax" },

@@ -6,29 +6,36 @@ import { usePracticeUser } from "@/components/PracticeShell";
 
 const SKILL_CARDS = [
   {
-    href: "/reading",
+    href: "/words",
     number: "01",
+    title: "Word Buffer",
+    description:
+      "Save new words with meanings and examples, organize them into categories, and review word cards.",
+  },
+  {
+    href: "/reading",
+    number: "02",
     title: "Reading",
     description:
       "Read real-world articles matched to the interests you picked at sign-up.",
   },
   {
     href: "/speaking",
-    number: "02",
+    number: "03",
     title: "Speaking",
     description:
       "Have a relaxed conversation with an AI partner tailored to your English level.",
   },
   {
     href: "/writing",
-    number: "03",
+    number: "04",
     title: "Writing",
     description:
       "Write a short daily note and get AI help to fix sentence syntax and grammar.",
   },
   {
     href: "/listening",
-    number: "04",
+    number: "05",
     title: "Listening",
     description:
       "Look up any word to hear real native pronunciation in context.",

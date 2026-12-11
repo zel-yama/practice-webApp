@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PracticePreview from "@/components/PracticePreview";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "#idea", label: "The Idea" },
@@ -77,13 +78,13 @@ const STEPS = [
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-100 text-black">
+    <div className="flex min-h-screen flex-col bg-page text-fg">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-line-subtle bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link
             href="/"
-            className="text-sm font-semibold uppercase tracking-widest text-black"
+            className="text-sm font-semibold uppercase tracking-widest text-fg"
           >
             Practice WebApp
           </Link>
@@ -93,23 +94,24 @@ export default function Home() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm text-neutral-600 transition hover:text-black"
+                className="text-sm text-fg-muted transition hover:text-fg"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <Link
               href="/login"
-              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-black transition hover:border-black"
+              className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-fg transition hover:border-line-hover"
             >
               Log In
             </Link>
             <Link
               href="/register"
-              className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:bg-accent-hover"
             >
               Create Account
             </Link>
@@ -122,19 +124,19 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              <p className="inline-block rounded-full border border-neutral-300 bg-white px-3.5 py-1 text-xs font-medium uppercase tracking-widest text-neutral-700">
+              <p className="inline-block rounded-full border border-line bg-surface px-3.5 py-1 text-xs font-medium uppercase tracking-widest text-fg-secondary">
                 Practice-First Language App
               </p>
 
-              <h1 className="mt-5 text-4xl font-semibold tracking-tight text-black sm:text-5xl">
+              <h1 className="mt-5 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
                 Practice a new language comfortably — without the boring drills.
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-7 text-neutral-600">
+              <p className="mt-5 max-w-xl text-base leading-7 text-fg-muted">
                 There are already plenty of apps for memorizing rules.{" "}
-                <span className="font-medium text-black">Practice WebApp</span>{" "}
+                <span className="font-medium text-fg">Practice WebApp</span>{" "}
                 is different: it focuses purely on{" "}
-                <span className="font-medium text-black">real practice</span> so
+                <span className="font-medium text-fg">real practice</span> so
                 you can improve your speaking, writing, listening, and reading
                 in a relaxed and enjoyable way.
               </p>
@@ -142,19 +144,19 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/register"
-                  className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-800"
+                  className="rounded-lg bg-accent px-6 py-3 text-sm font-medium text-accent-fg transition hover:bg-accent-hover"
                 >
                   Start Practicing Free
                 </Link>
                 <a
                   href="#idea"
-                  className="rounded-lg border border-neutral-300 bg-white px-6 py-3 text-sm font-medium text-black transition hover:border-black"
+                  className="rounded-lg border border-line bg-surface px-6 py-3 text-sm font-medium text-fg transition hover:border-line-hover"
                 >
                   Why Practice Only?
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-6 border-t border-neutral-200 pt-6 text-xs text-neutral-600">
+              <div className="mt-8 flex flex-wrap gap-6 border-t border-line-subtle pt-6 text-xs text-fg-muted">
                 <span>4 core practice modes</span>
                 <span>•</span>
                 <span>CEFR levels A1–C2</span>
@@ -171,17 +173,17 @@ export default function Home() {
         {/* The Idea Section */}
         <section
           id="idea"
-          className="border-y border-neutral-200 bg-white py-16 sm:py-20"
+          className="border-y border-line-subtle bg-surface py-16 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+              <p className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
                 The Idea
               </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-black">
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
                 Learning apps teach rules. Real fluency comes from practice.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-neutral-600">
+              <p className="mt-3 text-sm leading-6 text-fg-muted">
                 Many learners study for months yet still feel nervous speaking
                 or writing. Our goal is simple: remove the pressure and give you
                 one calm place to actually use the language every day.
@@ -189,19 +191,19 @@ export default function Home() {
             </div>
 
             <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              <div className="rounded-2xl border border-line-subtle bg-surface-subtle p-6 sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                   Traditional Learning Apps
                 </p>
-                <h3 className="mt-2 text-lg font-semibold text-neutral-800">
+                <h3 className="mt-2 text-lg font-semibold text-fg-secondary">
                   Feels like repetitive homework
                 </h3>
-                <ul className="mt-4 space-y-3 text-sm text-neutral-600">
+                <ul className="mt-4 space-y-3 text-sm text-fg-muted">
                   {TRADITIONAL_PAIN_POINTS.map((point) => (
                     <li key={point} className="flex items-start gap-2.5">
                       <span
                         aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-400"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-fg-faint"
                       />
                       <span>{point}</span>
                     </li>
@@ -209,19 +211,19 @@ export default function Home() {
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-black bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-wider text-black">
+              <div className="rounded-2xl border border-line-strong bg-surface p-6 shadow-sm sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-wider text-fg">
                   Practice WebApp
                 </p>
-                <h3 className="mt-2 text-lg font-semibold text-black">
+                <h3 className="mt-2 text-lg font-semibold text-fg">
                   Built purely for comfortable practice
                 </h3>
-                <ul className="mt-4 space-y-3 text-sm text-neutral-700">
+                <ul className="mt-4 space-y-3 text-sm text-fg-secondary">
                   {PRACTICE_FIRST_BENEFITS.map((benefit) => (
                     <li key={benefit} className="flex items-start gap-2.5">
                       <span
                         aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-black"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                       />
                       <span>{benefit}</span>
                     </li>
@@ -235,13 +237,13 @@ export default function Home() {
         {/* Features Section */}
         <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+            <p className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
               Four Ways to Practice
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-black">
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
               Every core skill, kept simple in one place.
             </h2>
-            <p className="mt-3 text-sm leading-6 text-neutral-600">
+            <p className="mt-3 text-sm leading-6 text-fg-muted">
               Each tool targets a real language skill using AI assistants and
               free real-world APIs, without clutter or complicated menus.
             </p>
@@ -251,26 +253,26 @@ export default function Home() {
             {FEATURES.map((feature) => (
               <article
                 key={feature.number}
-                className="flex flex-col justify-between rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm transition hover:border-black"
+                className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:border-line-hover"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold tracking-widest text-neutral-400">
+                    <span className="text-xs font-semibold tracking-widest text-fg-faint">
                       {feature.number}
                     </span>
-                    <span className="rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+                    <span className="rounded-full border border-line-subtle bg-surface-muted px-3 py-1 text-xs font-medium text-fg-secondary">
                       {feature.tag}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-xl font-semibold text-black">
+                  <h3 className="mt-4 text-xl font-semibold text-fg">
                     {feature.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-neutral-600">
+                  <p className="mt-2 text-sm leading-6 text-fg-muted">
                     {feature.description}
                   </p>
                 </div>
 
-                <p className="mt-6 border-t border-neutral-200 pt-4 text-xs font-medium text-neutral-800">
+                <p className="mt-6 border-t border-line-subtle pt-4 text-xs font-medium text-fg-secondary">
                   {feature.highlight}
                 </p>
               </article>
@@ -281,14 +283,14 @@ export default function Home() {
         {/* How It Works Section */}
         <section
           id="how-it-works"
-          className="border-t border-neutral-200 bg-white py-16 sm:py-20"
+          className="border-t border-line-subtle bg-surface py-16 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+              <p className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
                 How It Works
               </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-black">
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
                 Simple enough to use every day.
               </h2>
             </div>
@@ -297,15 +299,15 @@ export default function Home() {
               {STEPS.map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6"
+                  className="rounded-2xl border border-line-subtle bg-surface-subtle p-6"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-fg-subtle">
                     {item.step}
                   </p>
-                  <h3 className="mt-2 text-lg font-semibold text-black">
+                  <h3 className="mt-2 text-lg font-semibold text-fg">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-neutral-600">
+                  <p className="mt-2 text-sm leading-6 text-fg-muted">
                     {item.description}
                   </p>
                 </div>
@@ -316,21 +318,21 @@ export default function Home() {
 
         {/* Bottom CTA Section */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="rounded-2xl bg-black px-6 py-12 text-center text-white sm:px-12">
-            <p className="text-xs font-medium uppercase tracking-widest text-neutral-400">
+          <div className="rounded-2xl border border-banner-line bg-banner px-6 py-12 text-center text-banner-fg sm:px-12">
+            <p className="text-xs font-medium uppercase tracking-widest text-banner-subtle">
               Ready to Begin?
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight">
               Make language practice the easiest part of your day.
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-neutral-300">
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-banner-muted">
               Create your account, choose your level, and start practicing
               speaking, writing, listening, and reading at your own pace.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
                 href="/register"
-                className="rounded-lg bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-neutral-200"
+                className="rounded-lg bg-banner-btn px-6 py-3 text-sm font-medium text-banner-btn-fg transition hover:bg-banner-btn-hover"
               >
                 Create Your Free Account
               </Link>
@@ -340,22 +342,22 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-neutral-500 sm:flex-row sm:px-6">
-          <p className="font-medium text-neutral-700">
+      <footer className="border-t border-line-subtle bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-fg-subtle sm:flex-row sm:px-6">
+          <p className="font-medium text-fg-secondary">
             Practice WebApp — Built for relaxed, real-world language practice.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#idea" className="transition hover:text-black">
+            <a href="#idea" className="transition hover:text-fg">
               The Idea
             </a>
-            <a href="#features" className="transition hover:text-black">
+            <a href="#features" className="transition hover:text-fg">
               Features
             </a>
-            <Link href="/login" className="transition hover:text-black">
+            <Link href="/login" className="transition hover:text-fg">
               Log In
             </Link>
-            <Link href="/register" className="transition hover:text-black">
+            <Link href="/register" className="transition hover:text-fg">
               Register
             </Link>
           </div>

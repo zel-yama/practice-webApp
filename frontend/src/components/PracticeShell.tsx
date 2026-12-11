@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { apiFetch } from "@/lib/api";
 import {
   type AuthUser,
@@ -202,12 +203,12 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
 
   if (isLoading || !user || !token) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-neutral-100 px-4 py-12 text-black">
-        <div className="rounded-2xl border border-neutral-300 bg-white px-8 py-6 text-center shadow-sm">
-          <p className="text-sm font-medium text-black">
+      <main className="flex flex-1 items-center justify-center bg-page px-4 py-12 text-fg">
+        <div className="rounded-2xl border border-line bg-surface px-8 py-6 text-center shadow-sm">
+          <p className="text-sm font-medium text-fg">
             Verifying your JWT session...
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-fg-subtle">
             Checking your token with the backend.
           </p>
         </div>
@@ -224,22 +225,22 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
         logout: handleLogout,
       }}
     >
-      <div className="flex min-h-screen flex-col bg-neutral-100 text-black md:flex-row">
+      <div className="flex min-h-screen flex-col bg-page text-fg md:flex-row">
         {/* Sidebar Navigation (lives in the shared layout) */}
-        <aside className="flex w-full shrink-0 flex-col border-b border-neutral-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:border-r md:border-b-0">
+        <aside className="flex w-full shrink-0 flex-col border-b border-line-subtle bg-surface md:sticky md:top-0 md:h-screen md:w-64 md:border-r md:border-b-0">
           {/* Brand & User Summary */}
-          <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4 md:block">
+          <div className="flex items-center justify-between border-b border-line-subtle px-5 py-4 md:block">
             <Link
               href="/"
-              className="text-sm font-semibold uppercase tracking-widest text-black"
+              className="text-sm font-semibold uppercase tracking-widest text-fg"
             >
               Practice WebApp
             </Link>
             <div className="mt-0 flex items-center gap-2 md:mt-3">
-              <span className="truncate text-xs font-medium text-neutral-700">
+              <span className="truncate text-xs font-medium text-fg-secondary">
                 {user.first_name} {user.last_name}
               </span>
-              <span className="rounded-full bg-black px-2 py-0.5 text-[11px] font-medium text-white">
+              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-fg">
                 {user.english_level}
               </span>
             </div>
@@ -250,7 +251,7 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
             aria-label="Practice skills sidebar"
             className="flex gap-1.5 overflow-x-auto px-3 py-3 md:flex-1 md:flex-col md:overflow-visible md:p-4"
           >
-            <p className="mb-1 hidden px-3 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 md:block">
+            <p className="mb-1 hidden px-3 text-[11px] font-semibold uppercase tracking-wider text-fg-faint md:block">
               Skills
             </p>
             {SIDEBAR_LINKS.map((item) => {
@@ -262,16 +263,16 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
                   aria-current={isActive ? "page" : undefined}
                   className={`flex shrink-0 items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
                     isActive
-                      ? "bg-black text-white"
-                      : "text-neutral-700 hover:bg-neutral-100 hover:text-black"
+                      ? "bg-accent text-accent-fg"
+                      : "text-fg-secondary hover:bg-surface-muted hover:text-fg"
                   }`}
                 >
                   <span>{item.label}</span>
                   <span
                     className={`hidden rounded-full px-2 py-0.5 text-[10px] font-medium md:inline-block ${
                       isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-neutral-100 text-neutral-500"
+                        ? "bg-accent-badge text-accent-fg"
+                        : "bg-surface-muted text-fg-subtle"
                     }`}
                   >
                     {item.badge}
@@ -281,12 +282,13 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          {/* Footer Logout Action */}
-          <div className="border-t border-neutral-200 p-4">
+          {/* Footer Theme Toggle & Logout Actions */}
+          <div className="space-y-2 border-t border-line-subtle p-4">
+            <ThemeToggle variant="full" />
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full rounded-lg border border-black bg-white px-4 py-2 text-xs font-medium text-black transition hover:bg-black hover:text-white"
+              className="w-full rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg"
             >
               Log Out
             </button>

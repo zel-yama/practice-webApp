@@ -643,38 +643,44 @@ export default function WordsBufferPage() {
   return (
     <div className="space-y-6">
       {/* Header & Buffer Capacity Summary */}
-      <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="inline-block rounded-full border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-medium uppercase tracking-widest text-neutral-700">
+            <p className="inline-block rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium uppercase tracking-widest text-fg-secondary">
               Vocabulary • Personal Buffer
             </p>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-black sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
               Word Buffer
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-neutral-600">
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-fg-muted">
               Save new English words with meanings and example sentences,
               organize them into categories, and review each word card anytime.
             </p>
           </div>
 
           {/* Capacity & Category Limits Badge */}
-          <div className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-4 sm:w-64">
-            <div className="flex items-center justify-between text-xs font-medium text-neutral-700">
+          <div className="w-full rounded-xl border border-line-subtle bg-surface-subtle p-4 sm:w-64">
+            <div className="flex items-center justify-between text-xs font-medium text-fg-secondary">
               <span>Buffer Capacity</span>
-              <span className={isBufferFull ? "font-semibold text-red-700" : "text-black"}>
+              <span
+                className={
+                  isBufferFull
+                    ? "font-semibold text-danger-fg"
+                    : "text-fg"
+                }
+              >
                 {totalWords} / {maxWords} words
               </span>
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-skeleton">
               <div
                 className={`h-full rounded-full transition-all ${
-                  isBufferFull ? "bg-red-600" : "bg-black"
+                  isBufferFull ? "bg-danger" : "bg-accent"
                 }`}
                 style={{ width: `${usagePercent}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] text-neutral-500">
+            <p className="mt-2 text-[11px] text-fg-subtle">
               {fixedCount} fixed • {customCount} / {maxCustomCategories} custom
               categories
             </p>
@@ -685,7 +691,7 @@ export default function WordsBufferPage() {
         <div
           role="tablist"
           aria-label="Word Buffer sections"
-          className="mt-6 flex flex-wrap gap-2 border-t border-neutral-200 pt-5"
+          className="mt-6 flex flex-wrap gap-2 border-t border-line-subtle pt-5"
         >
           <button
             type="button"
@@ -694,8 +700,8 @@ export default function WordsBufferPage() {
             onClick={() => setActiveTab("add")}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
               activeTab === "add"
-                ? "bg-black text-white"
-                : "border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                ? "bg-accent text-accent-fg"
+                : "border border-line bg-surface text-fg-secondary hover:border-line-hover hover:text-fg"
             }`}
           >
             + Add New Word
@@ -710,8 +716,8 @@ export default function WordsBufferPage() {
             }}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
               activeTab === "browse"
-                ? "bg-black text-white"
-                : "border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                ? "bg-accent text-accent-fg"
+                : "border border-line bg-surface text-fg-secondary hover:border-line-hover hover:text-fg"
             }`}
           >
             Categories &amp; Saved Words ({totalWords})
@@ -723,7 +729,7 @@ export default function WordsBufferPage() {
       {categoriesError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-subtle px-4 py-3 text-sm text-danger-fg-strong"
         >
           <span>{categoriesError}</span>
           <button
@@ -732,7 +738,7 @@ export default function WordsBufferPage() {
               setIsLoadingCategories(true);
               void loadCategories();
             }}
-            className="rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-800 hover:border-red-500"
+            className="rounded-lg border border-danger-line bg-surface px-3 py-1 text-xs font-medium text-danger-fg-strong hover:border-danger-line-strong"
           >
             Retry
           </button>
@@ -741,13 +747,13 @@ export default function WordsBufferPage() {
 
       {/* ==================== TAB 1: ADD WORD FORM ==================== */}
       {activeTab === "add" && (
-        <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
+        <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-black">
+              <h2 className="text-lg font-semibold text-fg">
                 Add a Word to Your Buffer
               </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
+              <p className="mt-0.5 text-xs text-fg-subtle">
                 Include a clear meaning, a real example sentence, and choose a
                 category.
               </p>
@@ -759,7 +765,7 @@ export default function WordsBufferPage() {
                 setSelectedCategory(null);
                 setActiveWordCard(null);
               }}
-              className="rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-black transition hover:border-black"
+              className="rounded-lg border border-line bg-surface-subtle px-3 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover"
             >
               Manage Categories →
             </button>
@@ -768,7 +774,7 @@ export default function WordsBufferPage() {
           {isBufferFull && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              className="mt-4 rounded-xl border border-warning-line bg-warning-subtle px-4 py-3 text-sm text-warning-fg"
             >
               Your Word Buffer has reached its maximum size of{" "}
               <strong>{maxWords} words</strong>. Delete a saved word in the
@@ -779,7 +785,7 @@ export default function WordsBufferPage() {
           {formSubmitError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="mt-4 rounded-xl border border-danger-line bg-danger-subtle px-4 py-3 text-sm text-danger-fg-strong"
             >
               {formSubmitError}
             </div>
@@ -788,13 +794,13 @@ export default function WordsBufferPage() {
           {formSuccess && (
             <div
               role="status"
-              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-black"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3 text-sm text-fg"
             >
               <span>{formSuccess.message}</span>
               <button
                 type="button"
                 onClick={() => openCategory(formSuccess.categoryId)}
-                className="rounded-lg bg-black px-3 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-800"
+                className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
               >
                 View in Category →
               </button>
@@ -812,15 +818,15 @@ export default function WordsBufferPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="word-input"
-                    className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                    className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                   >
                     Word or Phrase *
                   </label>
                   <span
                     className={`text-xs ${
                       wordInput.length > MAX_WORD_LENGTH
-                        ? "font-semibold text-red-600"
-                        : "text-neutral-500"
+                        ? "font-semibold text-danger-fg"
+                        : "text-fg-subtle"
                     }`}
                   >
                     {wordInput.length} / {MAX_WORD_LENGTH}
@@ -839,14 +845,16 @@ export default function WordsBufferPage() {
                     }
                   }}
                   placeholder="e.g. resilient, break the ice"
-                  className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-black outline-none transition ${
+                  className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-faint outline-none transition ${
                     formErrors.word
-                      ? "border-red-500 bg-red-50/40"
-                      : "border-neutral-300 bg-white focus:border-black"
+                      ? "border-danger-line-strong bg-danger-subtle"
+                      : "border-line bg-input focus:border-line-strong"
                   }`}
                 />
                 {formErrors.word && (
-                  <p className="mt-1 text-xs text-red-600">{formErrors.word}</p>
+                  <p className="mt-1 text-xs text-danger-fg">
+                    {formErrors.word}
+                  </p>
                 )}
               </div>
 
@@ -855,11 +863,11 @@ export default function WordsBufferPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="category-select"
-                    className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                    className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                   >
                     Category *
                   </label>
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-fg-subtle">
                     {categories.length} available
                   </span>
                 </div>
@@ -878,10 +886,10 @@ export default function WordsBufferPage() {
                       }));
                     }
                   }}
-                  className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-black outline-none transition ${
+                  className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-fg outline-none transition ${
                     formErrors.categoryId
-                      ? "border-red-500 bg-red-50/40"
-                      : "border-neutral-300 bg-white focus:border-black"
+                      ? "border-danger-line-strong bg-danger-subtle"
+                      : "border-line bg-input focus:border-line-strong"
                   }`}
                 >
                   {isLoadingCategories && (
@@ -907,7 +915,7 @@ export default function WordsBufferPage() {
                   )}
                 </select>
                 {formErrors.categoryId && (
-                  <p className="mt-1 text-xs text-red-600">
+                  <p className="mt-1 text-xs text-danger-fg">
                     {formErrors.categoryId}
                   </p>
                 )}
@@ -919,15 +927,15 @@ export default function WordsBufferPage() {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="meaning-input"
-                  className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                  className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                 >
                   Meaning *
                 </label>
                 <span
                   className={`text-xs ${
                     meaningInput.length > MAX_MEANING_LENGTH
-                      ? "font-semibold text-red-600"
-                      : "text-neutral-500"
+                      ? "font-semibold text-danger-fg"
+                      : "text-fg-subtle"
                   }`}
                 >
                   {meaningInput.length} / {MAX_MEANING_LENGTH}
@@ -946,14 +954,14 @@ export default function WordsBufferPage() {
                   }
                 }}
                 placeholder="Write a simple definition in your own words..."
-                className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-black outline-none transition ${
+                className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-faint outline-none transition ${
                   formErrors.meaning
-                    ? "border-red-500 bg-red-50/40"
-                    : "border-neutral-300 bg-white focus:border-black"
+                    ? "border-danger-line-strong bg-danger-subtle"
+                    : "border-line bg-input focus:border-line-strong"
                 }`}
               />
               {formErrors.meaning && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-danger-fg">
                   {formErrors.meaning}
                 </p>
               )}
@@ -964,15 +972,15 @@ export default function WordsBufferPage() {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="example-input"
-                  className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                  className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                 >
                   Example Sentence *
                 </label>
                 <span
                   className={`text-xs ${
                     exampleInput.length > MAX_EXAMPLE_LENGTH
-                      ? "font-semibold text-red-600"
-                      : "text-neutral-500"
+                      ? "font-semibold text-danger-fg"
+                      : "text-fg-subtle"
                   }`}
                 >
                   {exampleInput.length} / {MAX_EXAMPLE_LENGTH}
@@ -991,22 +999,22 @@ export default function WordsBufferPage() {
                   }
                 }}
                 placeholder="e.g. She stayed resilient even when the project got difficult."
-                className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-black outline-none transition ${
+                className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-faint outline-none transition ${
                   formErrors.example
-                    ? "border-red-500 bg-red-50/40"
-                    : "border-neutral-300 bg-white focus:border-black"
+                    ? "border-danger-line-strong bg-danger-subtle"
+                    : "border-line bg-input focus:border-line-strong"
                 }`}
               />
               {formErrors.example && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-danger-fg">
                   {formErrors.example}
                 </p>
               )}
             </div>
 
             {/* Submit Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
-              <p className="text-xs text-neutral-500">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-4">
+              <p className="text-xs text-fg-subtle">
                 Max word length: {MAX_WORD_LENGTH} chars • Buffer limit:{" "}
                 {maxWords} words.
               </p>
@@ -1015,7 +1023,7 @@ export default function WordsBufferPage() {
                 disabled={
                   isBufferFull || isSubmittingWord || isLoadingCategories
                 }
-                className="rounded-xl bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmittingWord ? "Saving Word..." : "Save to Word Buffer"}
               </button>
@@ -1030,7 +1038,7 @@ export default function WordsBufferPage() {
           {/* Breadcrumb Bar (Pages -> Category -> List Words -> Word Card) */}
           <nav
             aria-label="Word Buffer hierarchy"
-            className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500"
+            className="flex flex-wrap items-center gap-2 text-xs font-medium text-fg-subtle"
           >
             <button
               type="button"
@@ -1038,8 +1046,8 @@ export default function WordsBufferPage() {
                 setSelectedCategory(null);
                 setActiveWordCard(null);
               }}
-              className={`transition hover:text-black ${
-                selectedCategory === null ? "font-semibold text-black" : ""
+              className={`transition hover:text-fg ${
+                selectedCategory === null ? "font-semibold text-fg" : ""
               }`}
             >
               Categories
@@ -1055,8 +1063,8 @@ export default function WordsBufferPage() {
                     setIsEditingWord(false);
                     setConfirmDeleteWord(false);
                   }}
-                  className={`transition hover:text-black ${
-                    activeWordCard === null ? "font-semibold text-black" : ""
+                  className={`transition hover:text-fg ${
+                    activeWordCard === null ? "font-semibold text-fg" : ""
                   }`}
                 >
                   {selectedCategory === "all"
@@ -1069,7 +1077,7 @@ export default function WordsBufferPage() {
             {activeWordCard !== null && (
               <>
                 <span>/</span>
-                <span className="font-semibold text-black">
+                <span className="font-semibold text-fg">
                   {activeWordCard.word}
                 </span>
               </>
@@ -1082,20 +1090,20 @@ export default function WordsBufferPage() {
               {categoryFeedback && (
                 <div
                   role="status"
-                  className="rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-black shadow-sm"
+                  className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-fg shadow-sm"
                 >
                   {categoryFeedback}
                 </div>
               )}
 
               {/* Create New Custom Category Card */}
-              <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm">
+              <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-semibold text-black">
+                    <h2 className="text-base font-semibold text-fg">
                       Create Custom Category
                     </h2>
-                    <p className="mt-0.5 text-xs text-neutral-500">
+                    <p className="mt-0.5 text-xs text-fg-subtle">
                       You have {fixedCount} fixed categories and can create up
                       to {maxCustomCategories} custom categories.
                     </p>
@@ -1103,8 +1111,8 @@ export default function WordsBufferPage() {
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-medium ${
                       isCustomLimitReached
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-neutral-100 text-neutral-700"
+                        ? "bg-warning-badge text-warning-fg"
+                        : "bg-surface-muted text-fg-secondary"
                     }`}
                   >
                     Custom: {customCount} / {maxCustomCategories}
@@ -1134,14 +1142,14 @@ export default function WordsBufferPage() {
                             ? "Custom category limit reached (5/5)"
                             : "e.g. Movies, Coding, Cooking..."
                         }
-                        className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 pr-16 text-sm text-black outline-none transition focus:border-black disabled:bg-neutral-100"
+                        className="w-full rounded-xl border border-line bg-input px-3.5 py-2.5 pr-16 text-sm text-fg placeholder:text-fg-faint outline-none transition focus:border-line-strong disabled:bg-surface-muted"
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-neutral-400">
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-fg-faint">
                         {newCategoryName.length}/{MAX_CATEGORY_NAME_LENGTH}
                       </span>
                     </div>
                     {newCategoryError && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p className="mt-1 text-xs text-danger-fg">
                         {newCategoryError}
                       </p>
                     )}
@@ -1150,7 +1158,7 @@ export default function WordsBufferPage() {
                   <button
                     type="submit"
                     disabled={isCustomLimitReached || isCreatingCategory}
-                    className="h-[42px] shrink-0 rounded-xl bg-black px-5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-[42px] shrink-0 rounded-xl bg-accent px-5 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isCreatingCategory ? "Creating..." : "+ Add Category"}
                   </button>
@@ -1160,13 +1168,13 @@ export default function WordsBufferPage() {
               {/* Fixed Categories Grid */}
               <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-black">
+                  <h2 className="text-base font-semibold text-fg">
                     Fixed Categories ({fixedCategories.length})
                   </h2>
                   <button
                     type="button"
                     onClick={() => openCategory("all")}
-                    className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:border-black"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover"
                   >
                     View All Saved Words ({totalWords}) →
                   </button>
@@ -1177,7 +1185,7 @@ export default function WordsBufferPage() {
                     {[1, 2, 3, 4, 5].map((n) => (
                       <div
                         key={n}
-                        className="h-28 animate-pulse rounded-2xl border border-neutral-200 bg-white p-5"
+                        className="h-28 animate-pulse rounded-2xl border border-line-subtle bg-surface p-5"
                       />
                     ))}
                   </div>
@@ -1188,21 +1196,21 @@ export default function WordsBufferPage() {
                         key={category.id}
                         type="button"
                         onClick={() => openCategory(category.id)}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-300 bg-white p-5 text-left shadow-sm transition hover:border-black"
+                        className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 text-left shadow-sm transition hover:border-line-hover"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                          <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-fg-muted">
                             Fixed
                           </span>
-                          <span className="text-xs font-medium text-neutral-500 transition group-hover:text-black">
+                          <span className="text-xs font-medium text-fg-subtle transition group-hover:text-fg">
                             Open →
                           </span>
                         </div>
                         <div className="mt-4">
-                          <h3 className="text-base font-semibold text-black">
+                          <h3 className="text-base font-semibold text-fg">
                             {category.name}
                           </h3>
-                          <p className="mt-1 text-xs text-neutral-500">
+                          <p className="mt-1 text-xs text-fg-subtle">
                             {category.word_count}{" "}
                             {category.word_count === 1 ? "word" : "words"}
                           </p>
@@ -1215,13 +1223,13 @@ export default function WordsBufferPage() {
 
               {/* Custom Categories Grid (with Edit & Delete) */}
               <section className="space-y-3">
-                <h2 className="text-base font-semibold text-black">
+                <h2 className="text-base font-semibold text-fg">
                   Your Custom Categories ({customCategories.length} /{" "}
                   {maxCustomCategories})
                 </h2>
 
                 {customCategories.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
+                  <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-fg-subtle">
                     No custom categories yet. Create one above to group words by
                     your own topics!
                   </div>
@@ -1235,11 +1243,11 @@ export default function WordsBufferPage() {
                       return (
                         <div
                           key={category.id}
-                          className="flex flex-col justify-between rounded-2xl border border-neutral-300 bg-white p-5 shadow-sm"
+                          className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-sm"
                         >
                           {isEditing ? (
                             <div className="space-y-3">
-                              <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                              <label className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
                                 Rename Category
                               </label>
                               <input
@@ -1252,10 +1260,10 @@ export default function WordsBufferPage() {
                                     setEditingCategoryError(null);
                                   }
                                 }}
-                                className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-black outline-none focus:border-black"
+                                className="w-full rounded-lg border border-line bg-input px-3 py-1.5 text-sm text-fg outline-none focus:border-line-strong"
                               />
                               {editingCategoryError && (
-                                <p className="text-xs text-red-600">
+                                <p className="text-xs text-danger-fg">
                                   {editingCategoryError}
                                 </p>
                               )}
@@ -1266,7 +1274,7 @@ export default function WordsBufferPage() {
                                   onClick={() =>
                                     void handleSaveCategoryRename(category.id)
                                   }
-                                  className="rounded-lg bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                                  className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-50"
                                 >
                                   {isSavingCategory ? "Saving..." : "Save"}
                                 </button>
@@ -1276,7 +1284,7 @@ export default function WordsBufferPage() {
                                     setEditingCategoryId(null);
                                     setEditingCategoryError(null);
                                   }}
-                                  className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:border-black"
+                                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-fg-secondary hover:border-line-hover"
                                 >
                                   Cancel
                                 </button>
@@ -1290,27 +1298,27 @@ export default function WordsBufferPage() {
                                 className="group text-left"
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-medium text-white">
+                                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-accent-fg">
                                     Custom
                                   </span>
-                                  <span className="text-xs font-medium text-neutral-500 transition group-hover:text-black">
+                                  <span className="text-xs font-medium text-fg-subtle transition group-hover:text-fg">
                                     Open →
                                   </span>
                                 </div>
-                                <h3 className="mt-4 text-base font-semibold text-black">
+                                <h3 className="mt-4 text-base font-semibold text-fg">
                                   {category.name}
                                 </h3>
-                                <p className="mt-1 text-xs text-neutral-500">
+                                <p className="mt-1 text-xs text-fg-subtle">
                                   {category.word_count}{" "}
                                   {category.word_count === 1 ? "word" : "words"}
                                 </p>
                               </button>
 
                               {/* Edit / Delete Controls */}
-                              <div className="mt-4 border-t border-neutral-200 pt-3">
+                              <div className="mt-4 border-t border-line-subtle pt-3">
                                 {isConfirmingDelete ? (
                                   <div className="space-y-2">
-                                    <p className="text-xs text-red-700">
+                                    <p className="text-xs text-danger-fg">
                                       Delete &ldquo;{category.name}&rdquo;?
                                       {category.word_count > 0
                                         ? ` Its ${category.word_count} word(s) will move to Daily Life.`
@@ -1323,7 +1331,7 @@ export default function WordsBufferPage() {
                                         onClick={() =>
                                           void handleDeleteCategory(category.id)
                                         }
-                                        className="rounded-lg bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                                        className="rounded-lg bg-danger px-3 py-1 text-xs font-medium text-danger-btn-fg hover:bg-danger-hover disabled:opacity-50"
                                       >
                                         {isDeletingCategory
                                           ? "Deleting..."
@@ -1334,7 +1342,7 @@ export default function WordsBufferPage() {
                                         onClick={() =>
                                           setConfirmDeleteCategoryId(null)
                                         }
-                                        className="rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700 hover:border-black"
+                                        className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-fg-secondary hover:border-line-hover"
                                       >
                                         Cancel
                                       </button>
@@ -1347,7 +1355,7 @@ export default function WordsBufferPage() {
                                       onClick={() =>
                                         startEditingCategory(category)
                                       }
-                                      className="rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-800 transition hover:border-black"
+                                      className="rounded-lg border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-fg-secondary transition hover:border-line-hover"
                                     >
                                       Edit
                                     </button>
@@ -1357,7 +1365,7 @@ export default function WordsBufferPage() {
                                         setConfirmDeleteCategoryId(category.id);
                                         setEditingCategoryId(null);
                                       }}
-                                      className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 transition hover:border-red-500"
+                                      className="rounded-lg border border-danger-line-subtle bg-danger-subtle px-2.5 py-1 text-xs font-medium text-danger-fg transition hover:border-danger-line-strong"
                                     >
                                       Delete
                                     </button>
@@ -1377,19 +1385,19 @@ export default function WordsBufferPage() {
 
           {/* ---------- LEVEL 2: LIST WORDS INSIDE SELECTED CATEGORY ---------- */}
           {selectedCategory !== null && activeWordCard === null && (
-            <section className="space-y-5 rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+            <section className="space-y-5 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle pb-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setSelectedCategory(null)}
-                    className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-1.5 text-xs font-medium text-black transition hover:border-black"
+                    className="rounded-lg border border-line bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover"
                   >
                     ← Back to Categories
                   </button>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-semibold text-black">
+                      <h2 className="text-lg font-semibold text-fg">
                         {selectedCategory === "all"
                           ? "All Saved Words"
                           : selectedCategoryObj?.name ?? "Category"}
@@ -1398,15 +1406,15 @@ export default function WordsBufferPage() {
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                             selectedCategoryObj.is_fixed
-                              ? "bg-neutral-100 text-neutral-600"
-                              : "bg-black text-white"
+                              ? "bg-surface-muted text-fg-muted"
+                              : "bg-accent text-accent-fg"
                           }`}
                         >
                           {selectedCategoryObj.is_fixed ? "Fixed" : "Custom"}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-fg-subtle">
                       {wordsTotal} {wordsTotal === 1 ? "word" : "words"} found •
                       Click any word card to inspect, edit, or delete
                     </p>
@@ -1417,7 +1425,7 @@ export default function WordsBufferPage() {
                   <button
                     type="button"
                     onClick={() => jumpToAddInCategory(selectedCategory)}
-                    className="rounded-lg bg-black px-3.5 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+                    className="rounded-lg bg-accent px-3.5 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
                   >
                     + Add Word Here
                   </button>
@@ -1434,12 +1442,12 @@ export default function WordsBufferPage() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search by word, meaning, or example..."
-                  className="flex-1 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-sm text-black outline-none focus:border-black"
+                  className="flex-1 rounded-xl border border-line bg-input px-3.5 py-2 text-sm text-fg placeholder:text-fg-faint outline-none focus:border-line-strong"
                 />
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="rounded-xl bg-black px-4 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+                    className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
                   >
                     Search
                   </button>
@@ -1453,7 +1461,7 @@ export default function WordsBufferPage() {
                         setIsLoadingWords(true);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:border-black"
+                      className="rounded-xl border border-line px-3 py-2 text-xs font-medium text-fg-secondary hover:border-line-hover"
                     >
                       Clear
                     </button>
@@ -1464,7 +1472,7 @@ export default function WordsBufferPage() {
               {wordsError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+                  className="rounded-xl border border-danger-line bg-danger-subtle px-4 py-3 text-sm text-danger-fg-strong"
                 >
                   {wordsError}
                 </div>
@@ -1475,18 +1483,18 @@ export default function WordsBufferPage() {
                   {[1, 2, 3].map((n) => (
                     <div
                       key={n}
-                      className="h-40 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-50 p-5"
+                      className="h-40 animate-pulse rounded-2xl border border-line-subtle bg-surface-subtle p-5"
                     />
                   ))}
                 </div>
               ) : words.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center">
-                  <p className="text-sm font-medium text-black">
+                <div className="rounded-2xl border border-dashed border-line bg-surface-subtle p-8 text-center">
+                  <p className="text-sm font-medium text-fg">
                     {appliedSearch
                       ? `No words match "${appliedSearch}".`
                       : "No words saved in this category yet."}
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-fg-subtle">
                     Add your first word with a meaning and example sentence to
                     build your vocabulary.
                   </p>
@@ -1499,7 +1507,7 @@ export default function WordsBufferPage() {
                         setActiveTab("add");
                       }
                     }}
-                    className="mt-4 rounded-lg bg-black px-4 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+                    className="mt-4 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
                   >
                     + Add a Word
                   </button>
@@ -1513,30 +1521,30 @@ export default function WordsBufferPage() {
                         key={item.id}
                         type="button"
                         onClick={() => openWordCard(item)}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-300 bg-neutral-50/50 p-5 text-left transition hover:border-black hover:bg-white"
+                        className="group flex flex-col justify-between rounded-2xl border border-line bg-surface-subtle p-5 text-left transition hover:border-line-hover hover:bg-surface-muted"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 text-[10px] font-medium text-neutral-700">
+                            <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[10px] font-medium text-fg-secondary">
                               {item.category_name}
                             </span>
-                            <span className="text-[11px] text-neutral-400">
+                            <span className="text-[11px] text-fg-faint">
                               {formatWordDate(item.created_at)}
                             </span>
                           </div>
 
-                          <h3 className="mt-3 break-words text-base font-semibold text-black">
+                          <h3 className="mt-3 break-words text-base font-semibold text-fg">
                             {item.word}
                           </h3>
-                          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-neutral-700">
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-fg-secondary">
                             {item.meaning}
                           </p>
-                          <p className="mt-2 line-clamp-2 border-l-2 border-neutral-300 pl-2.5 text-xs italic text-neutral-500">
+                          <p className="mt-2 line-clamp-2 border-l-2 border-line pl-2.5 text-xs italic text-fg-subtle">
                             &ldquo;{item.example}&rdquo;
                           </p>
                         </div>
 
-                        <p className="mt-4 text-xs font-medium text-neutral-600 transition group-hover:text-black">
+                        <p className="mt-4 text-xs font-medium text-fg-muted transition group-hover:text-fg">
                           Open Word Card →
                         </p>
                       </button>
@@ -1545,8 +1553,8 @@ export default function WordsBufferPage() {
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
-                      <p className="text-xs text-neutral-500">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-4">
+                      <p className="text-xs text-fg-subtle">
                         Page {currentPage} of {totalPages} ({wordsTotal} words)
                       </p>
                       <div className="flex gap-2">
@@ -1557,7 +1565,7 @@ export default function WordsBufferPage() {
                             setIsLoadingWords(true);
                             setCurrentPage((prev) => Math.max(1, prev - 1));
                           }}
-                          className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           ← Previous
                         </button>
@@ -1570,7 +1578,7 @@ export default function WordsBufferPage() {
                               Math.min(totalPages, prev + 1)
                             );
                           }}
-                          className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Next →
                         </button>
@@ -1584,8 +1592,8 @@ export default function WordsBufferPage() {
 
           {/* ---------- LEVEL 3: WORD CARD DETAIL (VIEW / MODIFY / DELETE) ---------- */}
           {activeWordCard !== null && (
-            <article className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+            <article className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle pb-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -1593,7 +1601,7 @@ export default function WordsBufferPage() {
                     setIsEditingWord(false);
                     setConfirmDeleteWord(false);
                   }}
-                  className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-1.5 text-xs font-medium text-black transition hover:border-black"
+                  className="rounded-lg border border-line bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover"
                 >
                   ← Back to{" "}
                   {selectedCategory === "all"
@@ -1602,10 +1610,10 @@ export default function WordsBufferPage() {
                 </button>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-medium text-white">
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-accent-fg">
                     {activeWordCard.category_name}
                   </span>
-                  <span className="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                  <span className="rounded-full border border-line bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-fg-muted">
                     Added {formatWordDate(activeWordCard.created_at)}
                   </span>
                 </div>
@@ -1614,7 +1622,7 @@ export default function WordsBufferPage() {
               {editWordServerError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+                  className="mt-4 rounded-xl border border-danger-line bg-danger-subtle px-4 py-3 text-sm text-danger-fg-strong"
                 >
                   {editWordServerError}
                 </div>
@@ -1631,11 +1639,11 @@ export default function WordsBufferPage() {
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="edit-word-input"
-                          className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                          className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                         >
                           Word or Phrase *
                         </label>
-                        <span className="text-xs text-neutral-500">
+                        <span className="text-xs text-fg-subtle">
                           {editWordInput.length} / {MAX_WORD_LENGTH}
                         </span>
                       </div>
@@ -1653,10 +1661,10 @@ export default function WordsBufferPage() {
                             }));
                           }
                         }}
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm text-black outline-none focus:border-black"
+                        className="mt-1.5 w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-fg outline-none focus:border-line-strong"
                       />
                       {editWordErrors.word && (
-                        <p className="mt-1 text-xs text-red-600">
+                        <p className="mt-1 text-xs text-danger-fg">
                           {editWordErrors.word}
                         </p>
                       )}
@@ -1665,7 +1673,7 @@ export default function WordsBufferPage() {
                     <div>
                       <label
                         htmlFor="edit-category-select"
-                        className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                        className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                       >
                         Category *
                       </label>
@@ -1673,7 +1681,7 @@ export default function WordsBufferPage() {
                         id="edit-category-select"
                         value={editCategoryIdInput}
                         onChange={(e) => setEditCategoryIdInput(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black outline-none focus:border-black"
+                        className="mt-1.5 w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-fg outline-none focus:border-line-strong"
                       >
                         {fixedCategories.length > 0 && (
                           <optgroup label="Fixed Categories">
@@ -1695,7 +1703,7 @@ export default function WordsBufferPage() {
                         )}
                       </select>
                       {editWordErrors.categoryId && (
-                        <p className="mt-1 text-xs text-red-600">
+                        <p className="mt-1 text-xs text-danger-fg">
                           {editWordErrors.categoryId}
                         </p>
                       )}
@@ -1706,11 +1714,11 @@ export default function WordsBufferPage() {
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="edit-meaning-input"
-                        className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                        className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                       >
                         Meaning *
                       </label>
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-fg-subtle">
                         {editMeaningInput.length} / {MAX_MEANING_LENGTH}
                       </span>
                     </div>
@@ -1728,10 +1736,10 @@ export default function WordsBufferPage() {
                           }));
                         }
                       }}
-                      className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm text-black outline-none focus:border-black"
+                      className="mt-1.5 w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-fg outline-none focus:border-line-strong"
                     />
                     {editWordErrors.meaning && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p className="mt-1 text-xs text-danger-fg">
                         {editWordErrors.meaning}
                       </p>
                     )}
@@ -1741,11 +1749,11 @@ export default function WordsBufferPage() {
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="edit-example-input"
-                        className="text-xs font-semibold uppercase tracking-wide text-neutral-700"
+                        className="text-xs font-semibold uppercase tracking-wide text-fg-secondary"
                       >
                         Example Sentence *
                       </label>
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-fg-subtle">
                         {editExampleInput.length} / {MAX_EXAMPLE_LENGTH}
                       </span>
                     </div>
@@ -1763,20 +1771,20 @@ export default function WordsBufferPage() {
                           }));
                         }
                       }}
-                      className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm text-black outline-none focus:border-black"
+                      className="mt-1.5 w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-fg outline-none focus:border-line-strong"
                     />
                     {editWordErrors.example && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p className="mt-1 text-xs text-danger-fg">
                         {editWordErrors.example}
                       </p>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-4">
+                  <div className="flex flex-wrap items-center gap-3 border-t border-line-subtle pt-4">
                     <button
                       type="submit"
                       disabled={isUpdatingWord}
-                      className="rounded-xl bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
+                      className="rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:opacity-50"
                     >
                       {isUpdatingWord ? "Saving..." : "Save Changes"}
                     </button>
@@ -1787,7 +1795,7 @@ export default function WordsBufferPage() {
                         setEditWordErrors({});
                         setEditWordServerError(null);
                       }}
-                      className="rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:border-black"
+                      className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-fg-secondary transition hover:border-line-hover"
                     >
                       Cancel
                     </button>
@@ -1795,58 +1803,58 @@ export default function WordsBufferPage() {
                 </form>
               ) : (
                 <div className="mt-6 space-y-6">
-                  <h2 className="break-words text-3xl font-semibold tracking-tight text-black">
+                  <h2 className="break-words text-3xl font-semibold tracking-tight text-fg">
                     {activeWordCard.word}
                   </h2>
 
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-5">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                    <div className="rounded-xl border border-line-subtle bg-surface-subtle p-5">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                         Meaning
                       </p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-black">
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-fg">
                         {activeWordCard.meaning}
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-5">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                    <div className="rounded-xl border border-line-subtle bg-surface-subtle p-5">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                         Example Sentence
                       </p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm italic leading-6 text-neutral-800">
+                      <p className="mt-2 whitespace-pre-wrap text-sm italic leading-6 text-fg-secondary">
                         &ldquo;{activeWordCard.example}&rdquo;
                       </p>
                     </div>
                   </div>
 
                   {/* Card Actions: Modify & Delete */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-5">
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => startEditingWordCard(activeWordCard)}
-                        className="rounded-xl bg-black px-4 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+                        className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
                       >
                         Edit Word
                       </button>
 
                       {confirmDeleteWord ? (
-                        <div className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-1.5">
-                          <span className="text-xs font-medium text-red-800">
+                        <div className="flex items-center gap-2 rounded-xl border border-danger-line bg-danger-subtle px-3 py-1.5">
+                          <span className="text-xs font-medium text-danger-fg-strong">
                             Delete this word?
                           </span>
                           <button
                             type="button"
                             disabled={isDeletingWord}
                             onClick={() => void handleDeleteWordCard()}
-                            className="rounded-lg bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                            className="rounded-lg bg-danger px-3 py-1 text-xs font-medium text-danger-btn-fg hover:bg-danger-hover disabled:opacity-50"
                           >
                             {isDeletingWord ? "Deleting..." : "Confirm"}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteWord(false)}
-                            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-black"
+                            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg-secondary hover:border-line-hover"
                           >
                             Cancel
                           </button>
@@ -1855,14 +1863,14 @@ export default function WordsBufferPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteWord(true)}
-                          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700 transition hover:border-red-500"
+                          className="rounded-xl border border-danger-line-subtle bg-danger-subtle px-4 py-2 text-xs font-medium text-danger-fg transition hover:border-danger-line-strong"
                         >
                           Delete Word
                         </button>
                       )}
                     </div>
 
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-fg-faint">
                       Updated {formatWordDate(activeWordCard.updated_at)}
                     </span>
                   </div>

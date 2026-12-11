@@ -162,46 +162,46 @@ export default function ReadingPage() {
     const paragraphs = splitIntoParagraphs(activeArticle.content);
 
     return (
-      <article className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+      <article className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle pb-4">
           <button
             type="button"
             onClick={() => setActiveArticle(null)}
-            className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-1.5 text-xs font-medium text-black transition hover:border-black"
+            className="rounded-lg border border-line bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-fg transition hover:border-line-hover"
           >
             ← Back to Articles
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-medium capitalize text-white">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium capitalize text-accent-fg">
               {activeArticle.topic}
             </span>
-            <span className="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
+            <span className="rounded-full border border-line bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-fg-secondary">
               {activeArticle.reading_time_minutes} min read
             </span>
-            <span className="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
+            <span className="rounded-full border border-line bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-fg-secondary">
               CEFR {user.english_level}
             </span>
           </div>
         </div>
 
         <header className="mt-6">
-          <h1 className="text-2xl font-semibold leading-snug tracking-tight text-black sm:text-3xl">
+          <h1 className="text-2xl font-semibold leading-snug tracking-tight text-fg sm:text-3xl">
             {activeArticle.title}
           </h1>
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-fg-subtle">
             {activeArticle.source} •{" "}
             {formatPublishedDate(activeArticle.published_at)}
           </p>
           {activeArticle.summary && (
-            <p className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm leading-6 text-neutral-700">
+            <p className="mt-4 rounded-xl border border-line-subtle bg-surface-subtle p-4 text-sm leading-6 text-fg-secondary">
               {activeArticle.summary}
             </p>
           )}
         </header>
 
         {activeArticle.image_url && (
-          <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
+          <div className="mt-6 overflow-hidden rounded-xl border border-line-subtle bg-surface-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={activeArticle.image_url}
@@ -212,17 +212,17 @@ export default function ReadingPage() {
           </div>
         )}
 
-        <div className="mt-6 space-y-4 text-[15px] leading-8 text-neutral-800">
+        <div className="mt-6 space-y-4 text-[15px] leading-8 text-fg-secondary">
           {paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
         </div>
 
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5">
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-5">
           <button
             type="button"
             onClick={() => setActiveArticle(null)}
-            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-black transition hover:border-black"
+            className="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-fg transition hover:border-line-hover"
           >
             ← Back to Articles
           </button>
@@ -230,7 +230,7 @@ export default function ReadingPage() {
             href={activeArticle.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg bg-black px-4 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+            className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
           >
             Open Original on The Guardian ↗
           </a>
@@ -240,30 +240,30 @@ export default function ReadingPage() {
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
+    <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+          <p className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
             Skill 01 • Reading
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-black">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">
             Reading Practice
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-fg-muted">
             Real English articles matched to the interests you picked at
             sign-up (CEFR {user.english_level}).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+          <span className="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium text-fg-secondary">
             The Guardian
           </span>
           <button
             type="button"
             onClick={handleRefresh}
             disabled={isLoading}
-            className="rounded-lg border border-black bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-neutral-300 disabled:text-neutral-400"
+            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg disabled:cursor-not-allowed disabled:border-line disabled:text-fg-faint"
           >
             {isLoading ? "Loading..." : "Refresh"}
           </button>
@@ -271,7 +271,7 @@ export default function ReadingPage() {
       </div>
 
       {/* Topic Filter Pills */}
-      <div className="mt-6 space-y-5 border-t border-neutral-200 pt-6">
+      <div className="mt-6 space-y-5 border-t border-line-subtle pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -279,8 +279,8 @@ export default function ReadingPage() {
               onClick={() => handleSelectInterest("all")}
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 selectedInterest === "all"
-                  ? "bg-black text-white"
-                  : "border border-neutral-300 bg-neutral-50 text-neutral-700 hover:border-black"
+                  ? "bg-accent text-accent-fg"
+                  : "border border-line bg-surface-subtle text-fg-secondary hover:border-line-hover"
               }`}
             >
               All My Topics
@@ -292,8 +292,8 @@ export default function ReadingPage() {
                 onClick={() => handleSelectInterest(interest)}
                 className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition ${
                   selectedInterest === interest
-                    ? "bg-black text-white"
-                    : "border border-neutral-300 bg-neutral-50 text-neutral-700 hover:border-black"
+                    ? "bg-accent text-accent-fg"
+                    : "border border-line bg-surface-subtle text-fg-secondary hover:border-line-hover"
                 }`}
               >
                 {interest}
@@ -302,7 +302,7 @@ export default function ReadingPage() {
           </div>
 
           {!isLoading && !error && (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-fg-subtle">
               {articles.length} {articles.length === 1 ? "article" : "articles"}{" "}
               • {isCached ? "Cached" : "Live"}
             </p>
@@ -313,16 +313,18 @@ export default function ReadingPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black bg-neutral-100 p-4 text-sm text-black"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-strong bg-surface-muted p-4 text-sm text-fg"
           >
             <div>
               <p className="font-medium">Unable to load news articles</p>
-              <p className="mt-0.5 text-xs text-neutral-700">{error}</p>
+              <p className="mt-0.5 text-xs text-fg-secondary">
+                {error}
+              </p>
             </div>
             <button
               type="button"
               onClick={handleRefresh}
-              className="rounded-lg bg-black px-3.5 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+              className="rounded-lg bg-accent px-3.5 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
             >
               Try Again
             </button>
@@ -335,13 +337,13 @@ export default function ReadingPage() {
             {[0, 1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="animate-pulse rounded-xl border border-neutral-200 bg-neutral-50 p-4"
+                className="animate-pulse rounded-xl border border-line-subtle bg-surface-subtle p-4"
               >
-                <div className="h-36 rounded-lg bg-neutral-200" />
-                <div className="mt-3 h-3 w-24 rounded bg-neutral-200" />
-                <div className="mt-2 h-4 w-5/6 rounded bg-neutral-200" />
-                <div className="mt-2 h-3 w-full rounded bg-neutral-200" />
-                <div className="mt-1.5 h-3 w-2/3 rounded bg-neutral-200" />
+                <div className="h-36 rounded-lg bg-skeleton" />
+                <div className="mt-3 h-3 w-24 rounded bg-skeleton" />
+                <div className="mt-2 h-4 w-5/6 rounded bg-skeleton" />
+                <div className="mt-2 h-3 w-full rounded bg-skeleton" />
+                <div className="mt-1.5 h-3 w-2/3 rounded bg-skeleton" />
               </div>
             ))}
           </div>
@@ -349,11 +351,11 @@ export default function ReadingPage() {
 
         {/* Empty State */}
         {!isLoading && !error && articles.length === 0 && (
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-6 text-center">
-            <p className="text-sm font-medium text-black">
+          <div className="rounded-xl border border-line-subtle bg-surface-subtle p-6 text-center">
+            <p className="text-sm font-medium text-fg">
               No articles found for this topic right now.
             </p>
-            <p className="mt-1 text-xs text-neutral-600">
+            <p className="mt-1 text-xs text-fg-muted">
               Try switching to another topic or click Refresh.
             </p>
           </div>
@@ -365,10 +367,10 @@ export default function ReadingPage() {
             {articles.map((article) => (
               <article
                 key={article.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 transition hover:border-black"
+                className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-surface-subtle transition hover:border-line-hover"
               >
                 {article.image_url && (
-                  <div className="h-40 w-full overflow-hidden border-b border-neutral-200 bg-neutral-200">
+                  <div className="h-40 w-full overflow-hidden border-b border-line-subtle bg-skeleton">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={article.image_url}
@@ -380,8 +382,8 @@ export default function ReadingPage() {
                 )}
 
                 <div className="flex flex-1 flex-col p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500">
-                    <span className="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 font-medium capitalize text-black">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-subtle">
+                    <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 font-medium capitalize text-fg">
                       {article.topic}
                     </span>
                     <span>
@@ -390,12 +392,12 @@ export default function ReadingPage() {
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-base font-semibold leading-snug text-black">
+                  <h2 className="mt-3 text-base font-semibold leading-snug text-fg">
                     {article.title}
                   </h2>
 
                   {article.summary && (
-                    <p className="mt-2 line-clamp-3 text-xs leading-5 text-neutral-600">
+                    <p className="mt-2 line-clamp-3 text-xs leading-5 text-fg-muted">
                       {article.summary}
                     </p>
                   )}
@@ -404,7 +406,7 @@ export default function ReadingPage() {
                     <button
                       type="button"
                       onClick={() => setActiveArticle(article)}
-                      className="rounded-lg bg-black px-3.5 py-2 text-xs font-medium text-white transition hover:bg-neutral-800"
+                      className="rounded-lg bg-accent px-3.5 py-2 text-xs font-medium text-accent-fg transition hover:bg-accent-hover"
                     >
                       Read Article
                     </button>
@@ -412,7 +414,7 @@ export default function ReadingPage() {
                       href={article.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-medium text-neutral-600 underline underline-offset-4 hover:text-black"
+                      className="text-xs font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
                     >
                       Original ↗
                     </a>

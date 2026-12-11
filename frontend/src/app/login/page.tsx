@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useState } from "react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { apiFetch } from "@/lib/api";
 import { type LoginResponse, setAuthTokens } from "@/lib/auth";
 
@@ -17,7 +18,7 @@ const INITIAL_FORM: LoginForm = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none";
+  "w-full rounded-lg border border-line bg-input px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-faint focus:border-line-strong focus:outline-none";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -52,19 +53,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-neutral-100 px-4 py-12 font-sans text-black">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-300 bg-white p-8 shadow-sm">
+    <main className="flex flex-1 items-center justify-center bg-page px-4 py-12 font-sans text-fg">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 shadow-sm">
         <div className="mb-8">
-          <Link
-            href="/"
-            className="text-xs font-medium uppercase tracking-widest text-neutral-500 hover:text-black"
-          >
-            Practice WebApp
-          </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-black">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/"
+              className="text-xs font-medium uppercase tracking-widest text-fg-subtle hover:text-fg"
+            >
+              Practice WebApp
+            </Link>
+            <ThemeToggle />
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
             Log in to your account
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-fg-muted">
             Sign in with your email and password to open your welcome page.
           </p>
         </div>
@@ -73,7 +77,7 @@ export default function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-black bg-neutral-100 px-3.5 py-2.5 text-sm text-black"
+              className="rounded-lg border border-line-strong bg-surface-muted px-3.5 py-2.5 text-sm text-fg"
             >
               {error}
             </div>
@@ -82,7 +86,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
             >
               Email
             </label>
@@ -102,7 +106,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
             >
               Password
             </label>
@@ -122,17 +126,17 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 w-full rounded-lg bg-black px-4 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
+            className="mt-2 w-full rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-disabled-solid"
           >
             {isSubmitting ? "Logging in..." : "Log In"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-neutral-600">
+        <p className="mt-6 text-center text-sm text-fg-muted">
           Don&apos;t have an account yet?{" "}
           <Link
             href="/register"
-            className="font-medium text-black underline underline-offset-4 hover:text-neutral-700"
+            className="font-medium text-fg underline underline-offset-4 hover:text-fg-secondary"
           >
             Create one
           </Link>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useState } from "react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { apiFetch } from "@/lib/api";
 import { type LoginResponse, setAuthTokens } from "@/lib/auth";
 
@@ -56,7 +57,7 @@ const INITIAL_FORM: RegisterForm = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none";
+  "w-full rounded-lg border border-line bg-input px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-faint focus:border-line-strong focus:outline-none";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -137,40 +138,43 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-neutral-100 px-4 py-12 font-sans text-black">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-300 bg-white p-8 shadow-sm">
+    <main className="flex flex-1 items-center justify-center bg-page px-4 py-12 font-sans text-fg">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 shadow-sm">
         <div className="mb-8">
-          <Link
-            href="/"
-            className="text-xs font-medium uppercase tracking-widest text-neutral-500 hover:text-black"
-          >
-            Practice WebApp
-          </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-black">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/"
+              className="text-xs font-medium uppercase tracking-widest text-fg-subtle hover:text-fg"
+            >
+              Practice WebApp
+            </Link>
+            <ThemeToggle />
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
             Create your account
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-fg-muted">
             Tell us a little about yourself to start practicing English.
           </p>
         </div>
 
         {createdUser ? (
-          <div className="space-y-5 rounded-xl border border-black bg-neutral-50 p-5">
+          <div className="space-y-5 rounded-xl border border-line-strong bg-surface-subtle p-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                 Registration complete
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-black">
+              <h2 className="mt-1 text-lg font-semibold text-fg">
                 Welcome, {createdUser.first_name} {createdUser.last_name}!
               </h2>
-              <p className="mt-1 text-sm text-neutral-600">
-                Account created for <span className="font-medium text-black">{createdUser.email}</span>{" "}
-                at English level <span className="font-medium text-black">{createdUser.english_level}</span>.
+              <p className="mt-1 text-sm text-fg-muted">
+                Account created for <span className="font-medium text-fg">{createdUser.email}</span>{" "}
+                at English level <span className="font-medium text-fg">{createdUser.english_level}</span>.
               </p>
               {createdUser.interests.length > 0 && (
-                <p className="mt-2 text-xs text-neutral-600">
+                <p className="mt-2 text-xs text-fg-muted">
                   News interests:{" "}
-                  <span className="font-medium capitalize text-black">
+                  <span className="font-medium capitalize text-fg">
                     {createdUser.interests.join(", ")}
                   </span>
                 </p>
@@ -179,14 +183,14 @@ export default function RegisterPage() {
             <div className="flex flex-col gap-2">
               <Link
                 href="/login"
-                className="w-full rounded-lg bg-black px-4 py-2.5 text-center text-sm font-medium text-white transition hover:bg-neutral-800"
+                className="w-full rounded-lg bg-accent px-4 py-2.5 text-center text-sm font-medium text-accent-fg transition hover:bg-accent-hover"
               >
                 Go to Login
               </Link>
               <button
                 type="button"
                 onClick={() => setCreatedUser(null)}
-                className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:border-black"
+                className="w-full rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-fg transition hover:border-line-hover"
               >
                 Register another account
               </button>
@@ -197,7 +201,7 @@ export default function RegisterPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-black bg-neutral-100 px-3.5 py-2.5 text-sm text-black"
+                className="rounded-lg border border-line-strong bg-surface-muted px-3.5 py-2.5 text-sm text-fg"
               >
                 {error}
               </div>
@@ -207,7 +211,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="first_name"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
                 >
                   First Name
                 </label>
@@ -226,7 +230,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="last_name"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
                 >
                   Last Name
                 </label>
@@ -246,7 +250,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="english_level"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
               >
                 English Level
               </label>
@@ -266,10 +270,10 @@ export default function RegisterPage() {
             </div>
 
             <fieldset>
-              <legend className="mb-1 block text-xs font-medium uppercase tracking-wide text-neutral-700">
+              <legend className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-secondary">
                 Interests (for your News tab)
               </legend>
-              <p className="mb-2.5 text-xs text-neutral-500">
+              <p className="mb-2.5 text-xs text-fg-subtle">
                 Choose at least one topic so we can recommend news you enjoy reading.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -283,8 +287,8 @@ export default function RegisterPage() {
                       onClick={() => toggleInterest(topic.value)}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                         isSelected
-                          ? "border-black bg-black text-white"
-                          : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                          ? "border-accent bg-accent text-accent-fg"
+                          : "border-line bg-input text-fg-secondary hover:border-line-hover hover:text-fg"
                       }`}
                     >
                       {topic.label}
@@ -297,7 +301,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
               >
                 Email
               </label>
@@ -316,7 +320,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
               >
                 Password
               </label>
@@ -336,7 +340,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="confirm_password"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-700"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-fg-secondary"
               >
                 Confirm Password
               </label>
@@ -356,16 +360,16 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 w-full rounded-lg bg-black px-4 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
+              className="mt-2 w-full rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-disabled-solid"
             >
               {isSubmitting ? "Creating account..." : "Create Account"}
             </button>
 
-            <p className="pt-2 text-center text-sm text-neutral-600">
+            <p className="pt-2 text-center text-sm text-fg-muted">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-medium text-black underline underline-offset-4 hover:text-neutral-700"
+                className="font-medium text-fg underline underline-offset-4 hover:text-fg-secondary"
               >
                 Log in
               </Link>

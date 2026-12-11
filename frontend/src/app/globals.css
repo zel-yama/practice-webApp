@@ -1,17 +1,197 @@
 @import "tailwindcss";
 
+/* Enable class-based dark mode so adding `.dark` to <html> activates dark styles. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Global Color Variables (Single Source of Truth)
+   Change any color here to update it across the entire site.
+   ========================================================================== */
+
 :root {
-  --background: #f5f5f5;
-  --foreground: #0a0a0a;
+  color-scheme: light;
+
+  /* Backgrounds & Surfaces */
+  --bg-page: #f5f5f5;           /* Main page canvas */
+  --bg-surface: #ffffff;        /* Primary cards, header, sidebar */
+  --bg-surface-subtle: #fafafa; /* Nested cards, secondary boxes */
+  --bg-surface-muted: #f5f5f5;  /* Badges, tags, subtle hover states */
+  --bg-skeleton: #e5e5e5;       /* Loading skeletons & progress bar track */
+  --bg-input: #ffffff;          /* Text inputs, textareas, dropdowns */
+  --bg-disabled: #d4d4d4;       /* Disabled buttons ("Coming Soon") */
+  --bg-disabled-solid: #a3a3a3; /* Primary buttons while submitting */
+
+  /* Text / Foregrounds */
+  --text-primary: #0a0a0a;      /* Headings & main text */
+  --text-secondary: #404040;    /* Labels, nav links, body copy */
+  --text-muted: #525252;        /* Descriptions & helper text */
+  --text-subtle: #737373;       /* Metadata, dates, footnotes */
+  --text-faint: #a3a3a3;        /* Placeholders & step numbers */
+  --text-disabled: #404040;     /* Disabled button text */
+
+  /* Borders / Lines */
+  --line-subtle: #e5e5e5;       /* Dividers & soft borders */
+  --line-default: #d4d4d4;      /* Cards, inputs, default buttons */
+  --line-hover: #0a0a0a;        /* Hovered cards & buttons */
+  --line-strong: #0a0a0a;       /* Focused inputs & highlighted cards */
+
+  /* Primary Accent (Primary buttons, active tabs, active pills) */
+  --accent-bg: #0a0a0a;
+  --accent-bg-hover: #262626;
+  --accent-text: #ffffff;
+  --accent-badge-bg: rgba(255, 255, 255, 0.2);
+
+  /* Landing Page Bottom CTA Banner */
+  --banner-bg: #0a0a0a;
+  --banner-line: #0a0a0a;
+  --banner-text: #ffffff;
+  --banner-text-muted: #d4d4d4;
+  --banner-text-subtle: #a3a3a3;
+  --banner-btn-bg: #ffffff;
+  --banner-btn-bg-hover: #e5e5e5;
+  --banner-btn-text: #0a0a0a;
+
+  /* Danger / Errors / Delete Actions */
+  --danger-bg: #dc2626;
+  --danger-bg-hover: #b91c1c;
+  --danger-bg-subtle: #fef2f2;
+  --danger-line: #fca5a5;
+  --danger-line-subtle: #fecaca;
+  --danger-line-strong: #ef4444;
+  --danger-text: #dc2626;
+  --danger-text-strong: #991b1b;
+  --danger-btn-text: #ffffff;
+
+  /* Warning / Capacity Limit */
+  --warning-bg-subtle: #fffbeb;
+  --warning-badge-bg: #fef3c7;
+  --warning-line: #fcd34d;
+  --warning-text: #78350f;
 }
 
+.dark {
+  color-scheme: dark;
+
+  /* Backgrounds & Surfaces */
+  --bg-page: #0a0a0a;
+  --bg-surface: #171717;
+  --bg-surface-subtle: #111111;
+  --bg-surface-muted: #262626;
+  --bg-skeleton: #262626;
+  --bg-input: #0a0a0a;
+  --bg-disabled: #262626;
+  --bg-disabled-solid: #525252;
+
+  /* Text / Foregrounds */
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d4;
+  --text-muted: #a3a3a3;
+  --text-subtle: #a3a3a3;
+  --text-faint: #737373;
+  --text-disabled: #a3a3a3;
+
+  /* Borders / Lines */
+  --line-subtle: #262626;
+  --line-default: #333333;
+  --line-hover: #737373;
+  --line-strong: #e5e5e5;
+
+  /* Primary Accent (Primary buttons, active tabs, active pills) */
+  --accent-bg: #ffffff;
+  --accent-bg-hover: #e5e5e5;
+  --accent-text: #0a0a0a;
+  --accent-badge-bg: rgba(0, 0, 0, 0.15);
+
+  /* Landing Page Bottom CTA Banner */
+  --banner-bg: #171717;
+  --banner-line: #262626;
+  --banner-text: #ffffff;
+  --banner-text-muted: #d4d4d4;
+  --banner-text-subtle: #a3a3a3;
+  --banner-btn-bg: #ffffff;
+  --banner-btn-bg-hover: #e5e5e5;
+  --banner-btn-text: #0a0a0a;
+
+  /* Danger / Errors / Delete Actions */
+  --danger-bg: #dc2626;
+  --danger-bg-hover: #b91c1c;
+  --danger-bg-subtle: rgba(69, 10, 10, 0.5);
+  --danger-line: rgba(127, 29, 29, 0.7);
+  --danger-line-subtle: rgba(127, 29, 29, 0.7);
+  --danger-line-strong: #ef4444;
+  --danger-text: #f87171;
+  --danger-text-strong: #fca5a5;
+  --danger-btn-text: #ffffff;
+
+  /* Warning / Capacity Limit */
+  --warning-bg-subtle: rgba(69, 26, 3, 0.5);
+  --warning-badge-bg: rgba(69, 26, 3, 0.6);
+  --warning-line: rgba(146, 64, 14, 0.7);
+  --warning-text: #fde68a;
+}
+
+/* Expose all CSS variables as Tailwind v4 color tokens */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Backgrounds & Surfaces */
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-surface-subtle);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-skeleton: var(--bg-skeleton);
+  --color-input: var(--bg-input);
+  --color-disabled: var(--bg-disabled);
+  --color-disabled-solid: var(--bg-disabled-solid);
+
+  /* Text / Foregrounds */
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-fg-subtle: var(--text-subtle);
+  --color-fg-faint: var(--text-faint);
+  --color-disabled-fg: var(--text-disabled);
+
+  /* Borders / Lines */
+  --color-line-subtle: var(--line-subtle);
+  --color-line: var(--line-default);
+  --color-line-hover: var(--line-hover);
+  --color-line-strong: var(--line-strong);
+
+  /* Primary Accent */
+  --color-accent: var(--accent-bg);
+  --color-accent-hover: var(--accent-bg-hover);
+  --color-accent-fg: var(--accent-text);
+  --color-accent-badge: var(--accent-badge-bg);
+
+  /* Landing Page Bottom CTA Banner */
+  --color-banner: var(--banner-bg);
+  --color-banner-line: var(--banner-line);
+  --color-banner-fg: var(--banner-text);
+  --color-banner-muted: var(--banner-text-muted);
+  --color-banner-subtle: var(--banner-text-subtle);
+  --color-banner-btn: var(--banner-btn-bg);
+  --color-banner-btn-hover: var(--banner-btn-bg-hover);
+  --color-banner-btn-fg: var(--banner-btn-text);
+
+  /* Danger / Errors */
+  --color-danger: var(--danger-bg);
+  --color-danger-hover: var(--danger-bg-hover);
+  --color-danger-subtle: var(--danger-bg-subtle);
+  --color-danger-line: var(--danger-line);
+  --color-danger-line-subtle: var(--danger-line-subtle);
+  --color-danger-line-strong: var(--danger-line-strong);
+  --color-danger-fg: var(--danger-text);
+  --color-danger-fg-strong: var(--danger-text-strong);
+  --color-danger-btn-fg: var(--danger-btn-text);
+
+  /* Warning */
+  --color-warning-subtle: var(--warning-bg-subtle);
+  --color-warning-badge: var(--warning-badge-bg);
+  --color-warning-line: var(--warning-line);
+  --color-warning-fg: var(--warning-text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-page);
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }

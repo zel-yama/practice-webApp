@@ -91,17 +91,17 @@ export default function PracticePreview() {
     PRACTICE_MODES.find((mode) => mode.id === activeId) ?? PRACTICE_MODES[0];
 
   return (
-    <div className="rounded-2xl border border-neutral-300 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 pb-4">
+    <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+      <div className="flex items-center justify-between gap-2 border-b border-line-subtle pb-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+          <p className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
             Interactive Preview
           </p>
-          <p className="mt-1 text-sm font-semibold text-black">
+          <p className="mt-1 text-sm font-semibold text-fg">
             How a daily session looks
           </p>
         </div>
-        <span className="rounded-full border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+        <span className="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium text-fg-secondary">
           {activeMode.badge}
         </span>
       </div>
@@ -123,8 +123,8 @@ export default function PracticePreview() {
               onClick={() => setActiveId(mode.id)}
               className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
                 isActive
-                  ? "bg-black text-white"
-                  : "border border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400 hover:text-black"
+                  ? "bg-accent text-accent-fg"
+                  : "border border-line-subtle bg-surface-subtle text-fg-secondary hover:border-line-hover hover:text-fg"
               }`}
             >
               {mode.label}
@@ -136,41 +136,35 @@ export default function PracticePreview() {
       {/* Active mode representation */}
       <div className="mt-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-black">
+          <h3 className="text-base font-semibold text-fg">
             {activeMode.title}
-          </h3>PracticeShell.tsx         # Persistent sidebar + JWT auth check + user context
-└── app/
-    └── (practice)/               # Route Group: shares layout.tsx without changing URLs
-        ├── layout.tsx            # Wraps all practice pages in 
-        ├── welcome/page.tsx      # /welcome   — Overview, profile summary, JWT inspector
-        ├── reading/page.tsx      # /reading   — Reading Practice (News API + interest chips)
-        ├── speaking/page.tsx     # /speaking  — Speaking Practice (AI conversation)
-        ├── writing/page.tsx      # /writing   — Writing Practice (Daily notes + AI syntax fix)
-        └── listening/page.tsx    # /listening — Listening Practice (Word pronunciation search)
-          <p className="mt-1 text-sm text-neutral-600">{activeMode.summary}</p>
+          </h3>
+          <p className="mt-1 text-sm text-fg-muted">
+            {activeMode.summary}
+          </p>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+        <div className="space-y-3 rounded-xl border border-line-subtle bg-surface-subtle p-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
               {activeMode.preview.promptLabel}
             </p>
-            <p className="mt-1 text-sm text-neutral-800">
+            <p className="mt-1 text-sm text-fg-secondary">
               {activeMode.preview.promptText}
             </p>
           </div>
 
-          <div className="border-t border-neutral-200 pt-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+          <div className="border-t border-line-subtle pt-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
               {activeMode.preview.resultLabel}
             </p>
-            <p className="mt-1 text-sm font-medium text-black">
+            <p className="mt-1 text-sm font-medium text-fg">
               {activeMode.preview.resultText}
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-fg-subtle">
           {activeMode.preview.footnote}
         </p>
       </div>

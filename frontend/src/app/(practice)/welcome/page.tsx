@@ -53,46 +53,46 @@ export default function WelcomePage() {
   return (
     <div className="space-y-8">
       {/* Welcome Hero Card */}
-      <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="inline-block rounded-full border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-medium uppercase tracking-widest text-neutral-700">
+          <p className="inline-block rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium uppercase tracking-widest text-fg-secondary">
             Overview • JWT Authenticated
           </p>
-          <span className="rounded-full bg-black px-3 py-1 text-xs font-medium text-white">
+          <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-fg">
             Level {user.english_level}
           </span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-black sm:text-4xl">
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
           Welcome, {user.first_name} {user.last_name}!
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-fg-muted">
           Pick any skill from the sidebar on the left—or choose a card below—to
           start practicing at your own pace.
         </p>
 
         {/* Profile Summary */}
-        <div className="mt-6 grid gap-4 border-t border-neutral-200 pt-6 sm:grid-cols-3">
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+        <div className="mt-6 grid gap-4 border-t border-line-subtle pt-6 sm:grid-cols-3">
+          <div className="rounded-xl border border-line-subtle bg-surface-subtle p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
               Email
             </p>
-            <p className="mt-1 truncate text-sm font-medium text-black">
+            <p className="mt-1 truncate text-sm font-medium text-fg">
               {user.email}
             </p>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+          <div className="rounded-xl border border-line-subtle bg-surface-subtle p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
               English Level
             </p>
-            <p className="mt-1 text-sm font-medium text-black">
+            <p className="mt-1 text-sm font-medium text-fg">
               CEFR {user.english_level}
             </p>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+          <div className="rounded-xl border border-line-subtle bg-surface-subtle p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
               News Interests
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -100,13 +100,15 @@ export default function WelcomePage() {
                 user.interests.map((topic) => (
                   <span
                     key={topic}
-                    className="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-black"
+                    className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium capitalize text-fg"
                   >
                     {topic}
                   </span>
                 ))
               ) : (
-                <span className="text-sm text-neutral-500">None selected</span>
+                <span className="text-sm text-fg-subtle">
+                  None selected
+                </span>
               )}
             </div>
           </div>
@@ -115,7 +117,7 @@ export default function WelcomePage() {
 
       {/* Quick Skill Links */}
       <section>
-        <h2 className="mb-4 text-lg font-semibold text-black">
+        <h2 className="mb-4 text-lg font-semibold text-fg">
           Choose a Skill
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -123,20 +125,20 @@ export default function WelcomePage() {
             <Link
               key={card.href}
               href={card.href}
-              className="rounded-2xl border border-neutral-300 bg-white p-5 shadow-sm transition hover:border-black"
+              className="rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:border-line-hover"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-widest text-neutral-400">
+                <span className="text-xs font-semibold tracking-widest text-fg-faint">
                   {card.number}
                 </span>
-                <span className="text-xs font-medium text-neutral-600">
+                <span className="text-xs font-medium text-fg-muted">
                   Open →
                 </span>
               </div>
-              <h3 className="mt-3 text-base font-semibold text-black">
+              <h3 className="mt-3 text-base font-semibold text-fg">
                 {card.title}
               </h3>
-              <p className="mt-1 text-sm leading-6 text-neutral-600">
+              <p className="mt-1 text-sm leading-6 text-fg-muted">
                 {card.description}
               </p>
             </Link>
@@ -145,13 +147,13 @@ export default function WelcomePage() {
       </section>
 
       {/* JWT Session Inspector (Educational Demo) */}
-      <section className="rounded-2xl border border-neutral-300 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-black">
+            <h2 className="text-base font-semibold text-fg">
               JWT Session Status
             </h2>
-            <p className="mt-0.5 text-xs text-neutral-600">
+            <p className="mt-0.5 text-xs text-fg-muted">
               Verified via <code className="font-mono">GET /api/auth/me</code>{" "}
               using <code className="font-mono">Authorization: Bearer</code> •
               Expires {expiresAtText}
@@ -160,28 +162,28 @@ export default function WelcomePage() {
           <button
             type="button"
             onClick={() => setShowTokenDetails((prev) => !prev)}
-            className="rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 py-2 text-xs font-medium text-black transition hover:border-black"
+            className="rounded-lg border border-line bg-surface-subtle px-3.5 py-2 text-xs font-medium text-fg transition hover:border-line-hover"
           >
             {showTokenDetails ? "Hide JWT Details" : "Inspect JWT"}
           </button>
         </div>
 
         {showTokenDetails && (
-          <div className="mt-4 space-y-3 border-t border-neutral-200 pt-4">
+          <div className="mt-4 space-y-3 border-t border-line-subtle pt-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+              <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
                 Access Token (stored in localStorage)
               </p>
-              <p className="mt-1 break-all rounded-lg border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
+              <p className="mt-1 break-all rounded-lg border border-line-subtle bg-input p-3 font-mono text-xs text-fg-secondary">
                 {token}
               </p>
             </div>
             {jwtPayload && (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
                   Decoded Payload
                 </p>
-                <pre className="mt-1 overflow-x-auto rounded-lg border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
+                <pre className="mt-1 overflow-x-auto rounded-lg border border-line-subtle bg-input p-3 font-mono text-xs text-fg-secondary">
                   {JSON.stringify(jwtPayload, null, 2)}
                 </pre>
               </div>

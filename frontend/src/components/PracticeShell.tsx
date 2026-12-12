@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import ThemeToggle from "@/components/ThemeToggle";
 import { apiFetch } from "@/lib/api";
 import {
   type AuthUser,
@@ -38,6 +37,7 @@ type PracticeContextValue = {
   user: AuthUser;
   token: string;
   jwtPayload: JwtPayload | null;
+  updateUser: (updatedUser: AuthUser) => void;
   logout: () => void;
 };
 
@@ -222,6 +222,7 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
         user,
         token,
         jwtPayload,
+        updateUser: setUser,
         logout: handleLogout,
       }}
     >
@@ -236,14 +237,18 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
             >
               Practice WebApp
             </Link>
-            <div className="mt-0 flex items-center gap-2 md:mt-3">
+            <Link
+              href="/profile"
+              className="mt-0 flex items-center gap-2 rounded-lg transition hover:opacity-80 md:mt-3"
+              title="Open Profile & Settings"
+            >
               <span className="truncate text-xs font-medium text-fg-secondary">
                 {user.first_name} {user.last_name}
               </span>
               <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-fg">
                 {user.english_level}
               </span>
-            </div>
+            </Link>
           </div>
 
           {/* Skill Navigation Links */}
@@ -280,11 +285,34 @@ export default function PracticeShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+
+            <p className="mt-4 mb-1 hidden px-3 text-[11px] font-semibold uppercase tracking-wider text-fg-faint md:block">
+              Account
+            </p>
+            <Link
+              href="/profile"
+              aria-current={pathname === "/profile" ? "page" : undefined}
+              className={`flex shrink-0 items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
+                pathname === "/profile"
+                  ? "bg-accent text-accent-fg"
+                  : "text-fg-secondary hover:bg-surface-muted hover:text-fg"
+              }`}
+            >
+              <span>Profile</span>
+              <span
+                className={`hidden rounded-full px-2 py-0.5 text-[10px] font-medium md:inline-block ${
+                  pathname === "/profile"
+                    ? "bg-accent-badge text-accent-fg"
+                    : "bg-surface-muted text-fg-subtle"
+                }`}
+              >
+                Settings
+              </span>
+            </Link>
           </nav>
 
-          {/* Footer Theme Toggle & Logout Actions */}
-          <div className="space-y-2 border-t border-line-subtle p-4">
-            <ThemeToggle variant="full" />
+          {/* Footer Logout Action */}
+          <div className="border-t border-line-subtle p-4">
             <button
               type="button"
               onClick={handleLogout}

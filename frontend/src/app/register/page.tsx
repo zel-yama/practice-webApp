@@ -6,26 +6,7 @@ import { type ChangeEvent, type FormEvent, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { apiFetch } from "@/lib/api";
 import { type LoginResponse, setAuthTokens } from "@/lib/auth";
-
-const ENGLISH_LEVELS = [
-  { value: "A1", label: "A1 — Beginner" },
-  { value: "A2", label: "A2 — Elementary" },
-  { value: "B1", label: "B1 — Intermediate" },
-  { value: "B2", label: "B2 — Upper Intermediate" },
-  { value: "C1", label: "C1 — Advanced" },
-  { value: "C2", label: "C2 — Proficient" },
-] as const;
-
-const INTEREST_OPTIONS = [
-  { value: "technology", label: "Technology" },
-  { value: "business", label: "Business" },
-  { value: "science", label: "Science" },
-  { value: "sports", label: "Sports" },
-  { value: "health", label: "Health" },
-  { value: "entertainment", label: "Entertainment" },
-  { value: "world", label: "World" },
-  { value: "travel", label: "Travel" },
-] as const;
+import { ENGLISH_LEVELS, INTEREST_OPTIONS } from "@/lib/profile";
 
 type RegisterForm = {
   first_name: string;

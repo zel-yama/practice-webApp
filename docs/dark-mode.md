@@ -8,7 +8,7 @@ This document explains how **Dark Mode** and the **centralized color variables**
 
 - **One file for all colors:** Every background, surface, text, border, button, danger, warning, and banner color lives as a CSS variable inside `frontend/src/app/globals.css`.
 - **Automatic Light & Dark switching:** Components use semantic Tailwind classes like `bg-page`, `bg-surface`, `text-fg`, `border-line`, and `bg-accent` instead of hardcoded colors (`bg-white`, `text-black`, `bg-neutral-*`). When `.dark` is toggled on `<html>`, CSS variables swap automatically across the entire site.
-- **One-click theme toggle:** Available in the landing page header, login/register pages, and the persistent sidebar inside the practice area.
+- **One-click theme toggle:** Available in the landing page header, login/register pages, and inside **Profile & Settings** (`/profile`) in the practice area.
 - **Persistent preference + OS default:** Saves `"light"` or `"dark"` in `localStorage` under `"theme"`. If never set, it follows the operating system (`prefers-color-scheme: dark`).
 - **No flash on reload:** A tiny inline script in `frontend/src/app/layout.tsx` sets `.dark` on `<html>` before React hydrates so the page never flashes white on reload.
 - **Multi-tab sync:** Toggling dark mode in one browser tab updates other open tabs automatically.

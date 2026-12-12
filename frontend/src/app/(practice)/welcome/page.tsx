@@ -58,9 +58,17 @@ export default function WelcomePage() {
           <p className="inline-block rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium uppercase tracking-widest text-fg-secondary">
             Overview • JWT Authenticated
           </p>
-          <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-fg">
-            Level {user.english_level}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-fg">
+              Level {user.english_level}
+            </span>
+            <Link
+              href="/profile"
+              className="rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-fg-secondary transition hover:border-line-hover hover:text-fg"
+            >
+              Profile &amp; Settings →
+            </Link>
+          </div>
         </div>
 
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">

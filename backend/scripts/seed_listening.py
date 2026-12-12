@@ -6,11 +6,14 @@ Usage (from backend/):
 """
 
 import argparse
+import html
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 # Make sure `app` can be imported when running `python scripts/seed_listening.py` from backend/.
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -131,12 +134,6 @@ CURATED_VIDEOS: list[dict[str, str]] = [
         "accent": "us",
     },
     {
-        "youtube_id": "W8B0KWCA4y4",
-        "title": "Why you should talk to strangers",
-        "channel_name": "TED • Kio Stark",
-        "accent": "us",
-    },
-    {
         "youtube_id": "Lp7E973zozc",
         "title": "How to stop screwing yourself over",
         "channel_name": "TEDx • Mel Robbins",
@@ -144,20 +141,33 @@ CURATED_VIDEOS: list[dict[str, str]] = [
     },
 ]
 
+# Matches pure stage-direction captions like "(Laughter)", "(Applause)", or "[Music]".
+_STAGE_DIRECTION_PATTERN = re.compile(r"^\s*(?:\([^)]+\)|\[[^\]]+\])\s*$")
 
-# Clean newlines and extra spaces from a YouTube caption string.
+
+# Clean HTML entities, newlines, and extra spaces, and skip pure stage-direction tags like (Laughter).
 def _clean_caption_text(raw_text: str) -> str:
-    return " ".join(raw_text.replace("\n", " ").split()).strip()
+    unescaped = html.unescape(raw_text).replace("\xa0", " ")
+    cleaned = " ".join(unescaped.replace("\n", " ").split()).strip()
+    if not cleaned or _STAGE_DIRECTION_PATTERN.fullmatch(cleaned):
+        return ""
+    return cleaned
 
 
-# Fetch English transcript entries for a YouTube video (supports both v0.6.x and v1.x library APIs).
-def fetch_youtube_transcript(youtube_id: str) -> list[dict[str, Any]]:
+# Verify youtube-transcript-api is installed before looping through all videos.
+def _load_transcript_api_class() -> Any:
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
     except ImportError as exc:
         raise RuntimeError(
             "youtube-transcript-api is not installed. Run: backend/.venv/bin/pip install -r backend/requirements.txt"
         ) from exc
+    return YouTubeTranscriptApi
+
+
+# Fetch English transcript entries for a YouTube video (supports both v0.6.x and v1.x library APIs).
+def fetch_youtube_transcript(youtube_id: str) -> list[dict[str, Any]]:
+    YouTubeTranscriptApi = _load_transcript_api_class()
 
     languages = ["en", "en-US", "en-GB", "en-AU"]
 
@@ -207,30 +217,35 @@ def seed_single_video(
             channel_name=channel_name.strip()[:100],
             accent=accent.lower(),
         )
-        db.add(video)
-        db.flush()
+        try:
+            db.add(video)
+            db.flush()
 
-        segments: list[TranscriptSegment] = []
-        for entry in entries:
-            cleaned = _clean_caption_text(entry["text"])
-            if not cleaned:
-                continue
-            segments.append(
-                TranscriptSegment(
-                    video_id=video.id,
-                    start_seconds=entry["start"],
-                    duration_seconds=entry["duration"],
-                    text=cleaned,
+            segments: list[TranscriptSegment] = []
+            for entry in entries:
+                cleaned = _clean_caption_text(entry["text"])
+                if not cleaned:
+                    continue
+                segments.append(
+                    TranscriptSegment(
+                        video_id=video.id,
+                        start_seconds=entry["start"],
+                        duration_seconds=entry["duration"],
+                        text=cleaned,
+                    )
                 )
-            )
 
-        if not segments:
+            if not segments:
+                db.rollback()
+                return False, 0
+
+            db.add_all(segments)
+            db.commit()
+            return True, len(segments)
+        except IntegrityError:
+            # Another concurrent seed run already inserted this video.
             db.rollback()
             return False, 0
-
-        db.add_all(segments)
-        db.commit()
-        return True, len(segments)
 
 
 # Parse CLI flags and seed either one custom video or the full curated starter library.
@@ -248,6 +263,12 @@ def main() -> None:
         help="Speaker accent tag",
     )
     args = parser.parse_args()
+
+    try:
+        _load_transcript_api_class()
+    except RuntimeError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        sys.exit(1)
 
     videos_to_seed = (
         [

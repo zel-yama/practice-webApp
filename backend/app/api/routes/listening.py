@@ -31,7 +31,7 @@ def search_listening(
             detail="Please enter a word or short phrase to search.",
         )
 
-    pronunciation = fetch_pronunciation(cleaned_word)
+    pronunciation = fetch_pronunciation(cleaned_word, preferred_accent=accent)
     clips, total_clips, indexed_video_count = search_listening_clips(
         db=db,
         query=cleaned_word,

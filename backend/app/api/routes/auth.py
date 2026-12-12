@@ -15,9 +15,12 @@ from app.core.security import (
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.user import (
+    MessageResponse,
     RefreshTokenRequest,
     TokenResponse,
     UserLogin,
+    UserPasswordUpdate,
+    UserProfileUpdate,
     UserRead,
     UserRegister,
 )
@@ -153,3 +156,38 @@ def refresh_access_token(
 @router.get("/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_current_user)) -> User:
     return current_user
+
+
+# Update the logged-in user's profile fields (name, English level, and news interests) in PostgreSQL.
+@router.put("/me", response_model=UserRead)
+def update_current_user(
+    payload: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    current_user.first_name = payload.first_name
+    current_user.last_name = payload.last_name
+    current_user.english_level = payload.english_level
+    current_user.interests = list(payload.interests)
+
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+# Verify the user's current password and save a newly hashed password to PostgreSQL.
+@router.put("/me/password", response_model=MessageResponse)
+def update_current_user_password(
+    payload: UserPasswordUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return MessageResponse(message="Password updated successfully.")

@@ -20,6 +20,22 @@ InterestTopic = Literal[
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+# Remove surrounding spaces from a name field and reject blank strings.
+def _clean_name_value(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("This field cannot be empty.")
+    return cleaned
+
+
+# Remove duplicate interest topics while keeping the user's original selection order.
+def _deduplicate_interest_values(value: list[InterestTopic]) -> list[InterestTopic]:
+    unique_interests = list(dict.fromkeys(value))
+    if not unique_interests:
+        raise ValueError("Please select at least one interest.")
+    return unique_interests
+
+
 class UserRegister(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
@@ -33,20 +49,13 @@ class UserRegister(BaseModel):
     @field_validator("first_name", "last_name")
     @classmethod
     def clean_name(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("This field cannot be empty.")
-        return cleaned
+        return _clean_name_value(value)
 
     # Remove duplicate interest topics while keeping the user's original selection order.
     @field_validator("interests")
     @classmethod
     def deduplicate_interests(cls, value: list[InterestTopic]) -> list[InterestTopic]:
-        # Remove duplicate topics while keeping the user's original order.
-        unique_interests = list(dict.fromkeys(value))
-        if not unique_interests:
-            raise ValueError("Please select at least one interest.")
-        return unique_interests
+        return _deduplicate_interest_values(value)
 
     # Normalize the email (trim spaces + lowercase) and verify it matches a basic email format.
     @field_validator("email")
@@ -100,3 +109,41 @@ class TokenResponse(BaseModel):
     refresh_token: str
     token_type: str = "bearer"
     user: UserRead
+
+
+class UserProfileUpdate(BaseModel):
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    english_level: EnglishLevel
+    interests: list[InterestTopic] = Field(min_length=1, max_length=8)
+
+    # Remove surrounding spaces from first_name / last_name and reject blank strings.
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        return _clean_name_value(value)
+
+    # Remove duplicate interest topics while keeping the user's original selection order.
+    @field_validator("interests")
+    @classmethod
+    def deduplicate_interests(cls, value: list[InterestTopic]) -> list[InterestTopic]:
+        return _deduplicate_interest_values(value)
+
+
+class UserPasswordUpdate(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+    confirm_new_password: str = Field(min_length=8, max_length=128)
+
+    # Ensure the new password matches confirmation and differs from the current password.
+    @model_validator(mode="after")
+    def validate_new_password(self) -> "UserPasswordUpdate":
+        if self.new_password != self.confirm_new_password:
+            raise ValueError("New passwords do not match.")
+        if self.new_password == self.current_password:
+            raise ValueError("New password must be different from your current password.")
+        return self
+
+
+class MessageResponse(BaseModel):
+    message: str

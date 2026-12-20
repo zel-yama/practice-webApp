@@ -15,9 +15,10 @@ If you are revisiting this project or preparing to explain it in an interview, r
 | 3 | [`reading-news-api.md`](./reading-news-api.md) | **Reading Practice & The Guardian API** (interest mapping, 15-min cache, in-app reader) | `backend/app/services/news.py`, `routes/news.py`, `frontend/src/app/(practice)/reading/` |
 | 4 | [`word-buffer.md`](./word-buffer.md) | **Word Buffer & Categories** (fixed/custom categories, 100-word limit, drill-down UI) | `0003_create_word_buffer_tables.py`, `routes/words.py`, `frontend/src/app/(practice)/words/` |
 | 5 | [`listening.md`](./listening.md) | **Listening Practice Deep Dive** (`dictionaryapi.dev`, `transcript_segments` GIN FTS, `LAG`/`LEAD` window functions, seeding, bug fixes) | `0004_create_listening_tables.py`, `services/listening.py`, `scripts/seed_listening.py`, `ListeningClipPlayer.tsx` |
-| 6 | [`profile-settings.md`](./profile-settings.md) | **Profile & Account Settings** (updating profile info, English level, news interests, password change) | `routes/auth.py`, `schemas/user.py`, `frontend/src/app/(practice)/profile/` |
-| 7 | [`dark-mode.md`](./dark-mode.md) | **Dark Mode & Global CSS Variables** (semantic theme tokens, no-flash script, multi-tab sync) | `frontend/src/app/globals.css`, `layout.tsx`, `lib/theme.ts`, `ThemeToggle.tsx` |
-| 8 | [`word-games-ideas.md`](./word-games-ideas.md) | **Upcoming Word Games Brainstorming** (Mini Crossword / Words of Wonders unlocked at 50 saved words) | Planning doc (not yet implemented) |
+| 6 | [`writing-daily-notes.md`](./writing-daily-notes.md) | **Writing Practice — Daily Notes & AI Micro-Lessons** (1 card per day, Gemini/Groq/OpenRouter + local coach fallback, step-by-step micro-teaching UI) | `0005_create_daily_notes_table.py`, `services/writing_ai.py`, `routes/writing.py`, `DailyNoteCard.tsx`, `WritingGuide.tsx` |
+| 7 | [`profile-settings.md`](./profile-settings.md) | **Profile & Account Settings** (updating profile info, English level, news interests, password change) | `routes/auth.py`, `schemas/user.py`, `frontend/src/app/(practice)/profile/` |
+| 8 | [`dark-mode.md`](./dark-mode.md) | **Dark Mode & Global CSS Variables** (semantic theme tokens, no-flash script, multi-tab sync) | `frontend/src/app/globals.css`, `layout.tsx`, `lib/theme.ts`, `ThemeToggle.tsx` |
+| 9 | [`word-games-ideas.md`](./word-games-ideas.md) | **Upcoming Word Games Brainstorming** (Mini Crossword / Words of Wonders unlocked at 50 saved words) | Planning doc (not yet implemented) |
 
 ---
 
@@ -31,6 +32,7 @@ Every major backend feature has an Alembic migration in `backend/alembic/version
 | `0002_add_user_profile_fields` | Profile fields (`english_level`, `interests`, etc.) | [`profile-settings.md`](./profile-settings.md), [`reading-news-api.md`](./reading-news-api.md) |
 | `0003_create_word_buffer_tables` | `word_categories`, `saved_words` | [`word-buffer.md`](./word-buffer.md) |
 | `0004_create_listening_tables` | `listening_videos`, `transcript_segments`, `ix_transcript_segments_text_fts` (GIN) | [`listening.md`](./listening.md) |
+| `0005_create_daily_notes_table` | `daily_notes`, `uq_daily_notes_user_date` (`user_id`, `note_date`) | [`writing-daily-notes.md`](./writing-daily-notes.md) |
 
 ---
 

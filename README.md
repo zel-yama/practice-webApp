@@ -30,13 +30,14 @@ Listening (YouGlish)  ◀── hear real pronunciation ────┘
 - Stores every word you save from articles or AI feedback along with its meaning, translation, example sentence, and mastery progress.
 - Feeds directly into your speaking conversations, listening lookups, and word games so new vocabulary actually sticks.
 
-### 3. Writing — Daily Notes with AI Feedback
-- Motivates you to build a simple daily habit by writing short notes about your day.
-- AI reviews each note and returns:
-  - Corrected text
-  - A breakdown of mistakes with short explanations of *why*
-  - A smoother, more natural phrasing
-  - Useful new words/phrases you can save straight to your Word Buffer
+### 3. Writing — Daily Notes with AI Micro-Lessons
+- Includes a built-in collapsible **Quick Guide** and starter prompts to help build a daily writing habit.
+- Create one structured **Day Card** for any calendar date with a custom title and daily note paragraph.
+- Under your paragraph, AI provides progressive **step-by-step micro-lessons** (one small lesson at a time so learning never feels boring):
+  - Syntax rule formula, before/after comparison, and a short explanation of *why* it was wrong
+  - Corrected text and a smoother, more natural phrasing
+  - Useful new words/phrases you can save straight to your **Word Buffer** in one click
+- Works out of the box with a built-in local Syntax Coach and upgrades seamlessly when you add a free **Gemini**, **Groq**, or **OpenRouter** API key to `backend/.env`.
 
 ### 4. Speaking — Talk with an AI Partner
 - Practice speaking freely in a calm, judgment-free space whenever you have a few minutes.
@@ -71,10 +72,10 @@ Listening (YouGlish)  ◀── hear real pronunciation ────┘
 - [x] Landing page explaining the practice-first concept
 - [x] User registration (with personal interests) & JWT login
 - [x] Practice workspace shell with dedicated skill tabs (Reading, Writing, Speaking, Listening)
-- [ ] Reading module (interest-based news + tap-to-define) & Word Buffer
-- [ ] Writing module (daily notes + structured AI corrections)
+- [x] Reading module (interest-based news) & Word Buffer (categories + saved words)
+- [x] Writing module (daily note cards by date, user guide, step-by-step AI micro-lessons & Word Buffer save)
 - [ ] Speaking module (AI conversation partner with voice)
-- [ ] Listening module (YouGlish pronunciation widget linked to saved words)
+- [x] Listening module (dictionary pronunciation, local transcript clips & YouGlish fallback)
 - [ ] Saved-words puzzle game & progress/streak dashboard
 
 For the full architectural plan and free API options, see [`plan.md`](plan.md).
@@ -183,9 +184,13 @@ make dev
 
 ## Documentation
 
+- [`docs/README.md`](docs/README.md) — Documentation index & reading order
 - [`plan.md`](plan.md) — Full feature plan, AI prompt ideas, database design, and free API options
-- [`docs/landing-page.md`](docs/landing-page.md) — Landing page implementation notes
-- [`docs/registration.md`](docs/registration.md) — User registration flow
+- [`docs/python-nestjs-guide.md`](docs/python-nestjs-guide.md) — Python & FastAPI syntax reference
 - [`docs/login-jwt.md`](docs/login-jwt.md) — JWT authentication setup
-- [`docs/skill-tabs.md`](docs/skill-tabs.md) — Practice workspace and skill tabs
-- [`docs/troubleshooting-log.md`](docs/troubleshooting-log.md) — Troubleshooting notes
+- [`docs/reading-news-api.md`](docs/reading-news-api.md) — Reading module & The Guardian API
+- [`docs/word-buffer.md`](docs/word-buffer.md) — Word Buffer & categories
+- [`docs/listening.md`](docs/listening.md) — Listening pronunciation & transcript search
+- [`docs/writing-daily-notes.md`](docs/writing-daily-notes.md) — Writing daily note cards & AI micro-lessons
+- [`docs/profile-settings.md`](docs/profile-settings.md) — Profile & account settings
+- [`docs/dark-mode.md`](docs/dark-mode.md) — Dark mode & semantic CSS variables

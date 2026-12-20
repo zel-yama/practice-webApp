@@ -1,4 +1,4 @@
-.PHONY: help install db-up db-down migrate seed-listening backend frontend dev
+.PHONY: help install db-up db-down migrate seed-user seed-listening backend frontend dev
 
 help:
 	@echo "Available commands:"
@@ -6,6 +6,7 @@ help:
 	@echo "  make db-up           - Start PostgreSQL with Docker"
 	@echo "  make db-down         - Stop PostgreSQL"
 	@echo "  make migrate         - Apply database migrations"
+	@echo "  make seed-user       - Seed default user from backend/.env"
 	@echo "  make seed-listening  - Index starter YouTube transcripts for Listening"
 	@echo "  make backend         - Run FastAPI backend (port 8000)"
 	@echo "  make frontend        - Run Next.js frontend (port 3000)"
@@ -24,6 +25,9 @@ db-down:
 
 migrate:
 	cd backend && .venv/bin/alembic upgrade head
+
+seed-user:
+	cd backend && .venv/bin/python scripts/seed_user.py
 
 seed-listening:
 	cd backend && .venv/bin/python scripts/seed_listening.py

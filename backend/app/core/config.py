@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "Practice WebApp API"
     debug: bool = True
-    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/practice_webapp"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5555/practice_webapp"
     cors_origins: list[str] = ["http://localhost:3000"]
     jwt_secret_key: str = "dev-secret-key-change-in-production"
     jwt_algorithm: str = "HS256"
@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     openrouter_api_key: str = ""
     openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
     seed_user_email: str = "demo@practicewebapp.com"

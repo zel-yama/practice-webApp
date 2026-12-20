@@ -1,3 +1,41 @@
+"""AI-powered English writing analysis service for daily practice notes.
+
+This module reviews a learner's daily journal entry and produces structured,
+bite-sized syntax and grammar micro-lessons wrapped in a ``WritingFeedback``
+schema.
+
+Supported Providers
+-------------------
+Controlled by ``Settings.ai_provider`` (``auto | gemini | groq | openrouter | local``):
+
+- **Gemini** (``gemini``): Calls Google AI Studio (``generativelanguage.googleapis.com``)
+  for standard ``AIza...`` keys, or Vertex AI Express Mode
+  (``aiplatform.googleapis.com``) for ``AQ....`` keys.
+- **Groq** (``groq``): Calls Groq's OpenAI-compatible chat completions endpoint
+  with JSON mode enabled.
+- **OpenRouter** (``openrouter``): Calls OpenRouter's chat completions endpoint.
+- **Local Syntax Coach** (``local``): Built-in, zero-cost, offline rule-based
+  analyzer used when ``AI_PROVIDER=local`` or when no external API key is set in
+  ``auto`` mode.
+
+Processing Pipeline
+-------------------
+1. ``analyze_daily_note()`` resolves the active provider via ``_resolve_provider()``.
+2. For external LLMs, ``_build_prompts()`` constructs CEFR-aware prompts enforcing
+   a strict JSON response shape.
+3. ``_call_gemini()`` or ``_call_openai_compatible()`` sends the HTTP request
+   through ``_post_json()`` (stdlib ``urllib`` with a custom ``User-Agent`` header).
+4. ``_extract_json_object()`` strips optional markdown fences and parses JSON.
+5. ``_normalize_feedback()`` clips fields and validates them into ``WritingFeedback``.
+
+Error Handling
+--------------
+All external provider failures raise ``WritingAIServiceError`` carrying an
+appropriate HTTP status code (``429`` for rate limits, ``502`` for upstream/key
+errors or malformed replies, ``503`` for network outages or missing config) so
+FastAPI routes can translate them directly into ``HTTPException``.
+"""
+
 import json
 import re
 from typing import Any
@@ -15,10 +53,13 @@ from app.schemas.writing import (
     WritingLesson,
 )
 
-GEMINI_API_BASE = "https://aiplatform.googleapis.com/v1/publishers/google/models/{settings.gemini_api_key}:generateContent"
+# External LLM REST API endpoints.
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+VERTEX_EXPRESS_GEMINI_API_BASE = "https://aiplatform.googleapis.com/v1/publishers/google/models"
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 
+# Irregular past-tense verbs mapped to their base form for "didn't + past verb" fixes.
 DIDNT_PAST_TO_BASE: dict[str, str] = {
     "went": "go",
     "ate": "eat",
@@ -35,6 +76,7 @@ DIDNT_PAST_TO_BASE: dict[str, str] = {
     "slept": "sleep",
 }
 
+# Uncountable or irregular nouns commonly pluralized incorrectly with "-s".
 UNCOUNTABLE_FIXES: dict[str, str] = {
     "informations": "information",
     "advices": "advice",
@@ -43,6 +85,7 @@ UNCOUNTABLE_FIXES: dict[str, str] = {
     "peoples": "people",
 }
 
+# Frequent everyday spelling mistakes handled by the offline Syntax Coach.
 COMMON_TYPOS: dict[str, str] = {
     "alot": "a lot",
     "becuase": "because",
@@ -58,6 +101,7 @@ COMMON_TYPOS: dict[str, str] = {
     "dayl": "daily",
 }
 
+# Words starting with a vowel letter that have a consonant sound (take "a", not "an").
 A_BEFORE_VOWEL_EXCEPTIONS = {
     "university",
     "user",
@@ -71,6 +115,7 @@ A_BEFORE_VOWEL_EXCEPTIONS = {
     "union",
 }
 
+# Words starting with a silent consonant letter that have a vowel sound (take "an", not "a").
 AN_BEFORE_CONSONANT_EXCEPTIONS = {
     "hour",
     "hours",
@@ -80,6 +125,7 @@ AN_BEFORE_CONSONANT_EXCEPTIONS = {
     "heir",
 }
 
+# Starter journaling vocabulary pool: tuples of (word, meaning, example_sentence).
 JOURNAL_VOCAB_POOL: list[tuple[str, str, str]] = [
     (
         "productive",
@@ -115,17 +161,36 @@ JOURNAL_VOCAB_POOL: list[tuple[str, str, str]] = [
 
 
 class WritingAIServiceError(Exception):
-    """Error raised when an external AI provider fails to analyze a daily note."""
+    """Exception raised when an external AI provider fails to analyze a daily note.
 
-    # Store a user-friendly error message and an HTTP status code for FastAPI.
+    Attributes:
+        message: Human-readable explanation safe to surface in API responses.
+        status_code: Suggested HTTP status code (e.g. 429, 502, or 503).
+    """
+
     def __init__(self, message: str, status_code: int = 502) -> None:
+        """Initialize the service error with a message and HTTP status code.
+
+        Args:
+            message: User-friendly description of why the AI review failed.
+            status_code: HTTP status code for FastAPI to return. Defaults to 502.
+        """
         super().__init__(message)
         self.message = message
         self.status_code = status_code
 
 
-# Safely clip a string to a maximum character count without crashing on non-strings.
 def _clip_text(value: Any, max_len: int, fallback: str = "") -> str:
+    """Safely convert a value to a trimmed string clipped to ``max_len`` characters.
+
+    Args:
+        value: Untrusted value from an LLM payload (may be ``None`` or non-string).
+        max_len: Maximum allowed length, including the trailing ellipsis when clipped.
+        fallback: Value returned if ``value`` is empty or whitespace-only.
+
+    Returns:
+        A stripped string guaranteed to be at most ``max_len`` characters long.
+    """
     text = str(value or "").strip()
     if not text:
         return fallback
@@ -134,8 +199,24 @@ def _clip_text(value: Any, max_len: int, fallback: str = "") -> str:
     return text[: max_len - 1].rstrip() + "…"
 
 
-# Decide which AI provider should handle the request based on app settings.
 def _resolve_provider(settings: Settings) -> tuple[str, str, str]:
+    """Select the active AI provider, model identifier, and API key from settings.
+
+    When ``settings.ai_provider`` is explicitly set to ``gemini``, ``groq``, or
+    ``openrouter``, the matching API key must be present or a ``503`` error is raised.
+    In ``auto`` mode, the first configured key is chosen in order
+    (Gemini -> Groq -> OpenRouter), falling back to ``local_coach`` if none are set.
+
+    Args:
+        settings: Application configuration loaded from environment / ``backend/.env``.
+
+    Returns:
+        A 3-tuple of ``(provider_name, model_name, api_key)``.
+
+    Raises:
+        WritingAIServiceError: If an explicit external provider is selected without
+            its corresponding API key configured.
+    """
     provider = settings.ai_provider.strip().lower()
 
     if provider == "local":
@@ -176,8 +257,17 @@ def _resolve_provider(settings: Settings) -> tuple[str, str, str]:
     return "local_coach", "built-in-syntax-coach", ""
 
 
-# Build the system and user prompts so the LLM returns concise, step-by-step JSON lessons.
 def _build_prompts(title: str, content: str, english_level: str) -> tuple[str, str]:
+    """Construct the system and user prompts for structured JSON writing feedback.
+
+    Args:
+        title: Title of the learner's daily note.
+        content: Raw paragraph written by the learner.
+        english_level: Learner's CEFR level (e.g. ``A2``, ``B1``, ``B2``).
+
+    Returns:
+        A ``(system_prompt, user_prompt)`` tuple ready to send to an LLM.
+    """
     system_prompt = (
         "You are a warm, practical English writing coach. "
         "Your job is to review a learner's short daily note and teach syntax & grammar "
@@ -222,8 +312,21 @@ def _build_prompts(title: str, content: str, english_level: str) -> tuple[str, s
     return system_prompt, user_prompt
 
 
-# Strip optional markdown code fences and parse the first JSON object from an LLM reply.
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
+    """Extract and parse a JSON object from raw LLM text output.
+
+    Handles both plain JSON responses and responses wrapped in optional markdown
+    code fences (```` ```json ... ``` ````) or surrounded by stray prose.
+
+    Args:
+        raw_text: Raw string returned by an LLM completion endpoint.
+
+    Returns:
+        The parsed top-level JSON dictionary.
+
+    Raises:
+        WritingAIServiceError: With status ``502`` if no valid JSON object can be parsed.
+    """
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
@@ -255,7 +358,6 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     )
 
 
-# Validate and normalize raw AI JSON data into our strict WritingFeedback schema.
 def _normalize_feedback(
     raw_data: dict[str, Any],
     *,
@@ -263,6 +365,22 @@ def _normalize_feedback(
     ai_source: str,
     ai_model: str,
 ) -> WritingFeedback:
+    """Validate, sanitize, and cap untrusted AI JSON into a ``WritingFeedback`` model.
+
+    Enforces schema string limits and list caps (``MAX_SYNTAX_RULES_PER_NOTE``,
+    ``MAX_LESSONS_PER_NOTE``, ``MAX_SUGGESTED_WORDS_PER_NOTE``), dropping incomplete
+    entries rather than failing the whole review.
+
+    Args:
+        raw_data: Unvalidated dictionary parsed from the LLM response.
+        original_text: Learner's original paragraph used as fallback if ``corrected_text``
+            is missing.
+        ai_source: Provider identifier recorded in feedback metadata (e.g. ``"groq"``).
+        ai_model: Model identifier recorded in feedback metadata.
+
+    Returns:
+        A fully validated ``WritingFeedback`` Pydantic instance.
+    """
     corrected_text = _clip_text(raw_data.get("corrected_text"), 5000, fallback=original_text)
     natural_version = _clip_text(raw_data.get("natural_version"), 5000, fallback=corrected_text)
     encouragement = _clip_text(
@@ -343,18 +461,42 @@ def _normalize_feedback(
     )
 
 
-# Send a JSON POST request using Python's standard urllib library and decode the reply.
 def _post_json(
     url: str,
     payload: dict[str, Any],
     headers: dict[str, str],
     provider_label: str,
 ) -> dict[str, Any]:
+    """Send an HTTP POST request with a JSON body and parse the JSON response.
+
+    Uses Python's standard library ``urllib`` with a custom ``User-Agent`` header
+    (required so proxies such as Cloudflare in front of Groq do not reject the
+    default ``Python-urllib`` user agent) and a 25-second timeout.
+
+    Args:
+        url: Full destination endpoint URL.
+        payload: JSON-serializable request body.
+        headers: Additional HTTP headers (e.g. ``Authorization``).
+        provider_label: Human-readable provider name used in error messages.
+
+    Returns:
+        Parsed JSON response body as a dictionary.
+
+    Raises:
+        WritingAIServiceError:
+            - ``429`` if the provider rate-limits the request.
+            - ``502`` on HTTP 4xx/5xx upstream errors or invalid JSON responses.
+            - ``503`` on network connectivity errors or timeouts.
+    """
     body = json.dumps(payload).encode("utf-8")
     request = Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json", **headers},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "PracticeWebApp/1.0",
+            **headers,
+        },
         method="POST",
     )
 
@@ -362,20 +504,31 @@ def _post_json(
         with urlopen(request, timeout=25) as response:
             return json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
+        detail = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace").strip()
+            err_json = json.loads(err_body)
+            if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict):
+                detail = str(err_json["error"].get("message") or "").strip()
+        except Exception:
+            detail = ""
+
         if exc.code in (401, 403):
-            raise WritingAIServiceError(
-                f"{provider_label} rejected the API key. Check your key in backend/.env.",
-                status_code=502,
-            ) from exc
+            msg = f"{provider_label} rejected the request (HTTP {exc.code})."
+            if detail:
+                msg = f"{msg} {detail}"
+            else:
+                msg = f"{msg} Check your API key in backend/.env."
+            raise WritingAIServiceError(msg, status_code=502) from exc
         if exc.code == 429:
             raise WritingAIServiceError(
                 f"{provider_label} rate limit reached. Wait a moment and try again.",
                 status_code=429,
             ) from exc
-        raise WritingAIServiceError(
-            f"{provider_label} returned HTTP {exc.code}.",
-            status_code=502,
-        ) from exc
+        msg = f"{provider_label} returned HTTP {exc.code}."
+        if detail:
+            msg = f"{msg} {detail}"
+        raise WritingAIServiceError(msg, status_code=502) from exc
     except (URLError, TimeoutError) as exc:
         raise WritingAIServiceError(
             f"Could not reach {provider_label}. Check your internet connection.",
@@ -388,7 +541,6 @@ def _post_json(
         ) from exc
 
 
-# Call Google Gemini's REST generateContent endpoint in structured JSON mode.
 def _call_gemini(
     *,
     api_key: str,
@@ -396,9 +548,32 @@ def _call_gemini(
     system_prompt: str,
     user_prompt: str,
 ) -> dict[str, Any]:
-    url = f"{GEMINI_API_BASE}/{model}:generateContent?key={api_key}"
+    """Call Google's Gemini ``generateContent`` REST API in JSON response mode.
+
+    Automatically selects the Vertex AI Express endpoint for ``AQ.`` keys and the
+    Google AI Studio endpoint for standard ``AIza...`` keys.
+
+    Args:
+        api_key: Gemini or Vertex AI Express API key.
+        model: Gemini model name (e.g. ``gemini-2.5-flash``).
+        system_prompt: Coach instructions and target JSON schema.
+        user_prompt: Learner level, title, and daily note content.
+
+    Returns:
+        Parsed JSON feedback dictionary returned by the model.
+
+    Raises:
+        WritingAIServiceError: If the HTTP request fails, returns no candidates/text,
+            or contains invalid JSON.
+    """
+    base_url = (
+        VERTEX_EXPRESS_GEMINI_API_BASE
+        if api_key.startswith("AQ.")
+        else GEMINI_API_BASE
+    )
+    url = f"{base_url}/{model}:generateContent?key={api_key}"
     payload = {
-        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {
             "temperature": 0.2,
@@ -419,7 +594,6 @@ def _call_gemini(
     return _extract_json_object(text)
 
 
-# Call an OpenAI-compatible chat completions endpoint (Groq or OpenRouter).
 def _call_openai_compatible(
     *,
     url: str,
@@ -430,6 +604,26 @@ def _call_openai_compatible(
     provider_label: str,
     extra_headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
+    """Call an OpenAI-compatible chat completions endpoint (Groq or OpenRouter).
+
+    Enables ``response_format={"type": "json_object"}`` when calling Groq API.
+
+    Args:
+        url: Chat completions endpoint URL.
+        api_key: Bearer API key for the provider.
+        model: Model identifier supported by the provider.
+        system_prompt: Coach instructions and target JSON schema.
+        user_prompt: Learner level, title, and daily note content.
+        provider_label: Provider display label (e.g. ``"Groq API"``).
+        extra_headers: Optional provider-specific headers (e.g. ``X-Title``).
+
+    Returns:
+        Parsed JSON feedback dictionary extracted from the assistant message.
+
+    Raises:
+        WritingAIServiceError: If the request fails, returns no choices/content,
+            or produces unreadable JSON.
+    """
     headers = {"Authorization": f"Bearer {api_key}"}
     if extra_headers:
         headers.update(extra_headers)
@@ -457,8 +651,16 @@ def _call_openai_compatible(
     return _extract_json_object(content)
 
 
-# Match the capitalization of a replacement string to the original matched word.
 def _preserve_case(original: str, replacement: str) -> str:
+    """Adjust ``replacement`` to match the capitalization pattern of ``original``.
+
+    Args:
+        original: Matched word or phrase from the learner's text.
+        replacement: Lowercase replacement word or phrase.
+
+    Returns:
+        ``replacement`` in uppercase, title-case (first letter), or as-is.
+    """
     if original.isupper():
         return replacement.upper()
     if original[:1].isupper():
@@ -466,18 +668,31 @@ def _preserve_case(original: str, replacement: str) -> str:
     return replacement
 
 
-# Run a built-in rule-based syntax coach when no external AI key is configured yet.
 def _analyze_with_local_coach(
     *,
     content: str,
     english_level: str,
 ) -> WritingFeedback:
+    """Analyze a daily note offline using deterministic English syntax rules.
+
+    Checks up to 13 common learner issues in order (capitalizing ``I``,
+    ``didn't`` + past verb, past time markers, ``am`` + base verb, third-person
+    singular agreement, plural ``was``, ``a``/``an`` articles, double comparatives,
+    ``every days``, uncountable plurals, common typos, sentence capitalization,
+    and missing end punctuation) and appends up to 3 starter vocabulary suggestions.
+
+    Args:
+        content: Learner's daily note paragraph.
+        english_level: Learner's CEFR level shown in the encouragement message.
+
+    Returns:
+        A ``WritingFeedback`` instance tagged with ``ai_source="local_coach"``.
+    """
     corrected = re.sub(r"[ \t]{2,}", " ", content)
     lessons: list[WritingLesson] = []
     rules: list[SyntaxRuleSummary] = []
     seen_rule_keys: set[str] = set()
 
-    # Helper to append a micro-lesson and its matching syntax rule once per rule key.
     def add_lesson(
         rule_key: str,
         *,
@@ -490,6 +705,7 @@ def _analyze_with_local_coach(
         quick_example: str,
         rule_tip: str,
     ) -> None:
+        """Record one micro-lesson and its matching syntax rule if not yet added."""
         if rule_key in seen_rule_keys or len(lessons) >= MAX_LESSONS_PER_NOTE:
             return
         seen_rule_keys.add(rule_key)
@@ -869,7 +1085,6 @@ def _analyze_with_local_coach(
     )
 
 
-# Analyze a user's daily note using Gemini, Groq, OpenRouter, or the built-in syntax coach.
 def analyze_daily_note(
     *,
     title: str,
@@ -877,6 +1092,28 @@ def analyze_daily_note(
     english_level: str,
     settings: Settings,
 ) -> WritingFeedback:
+    """Analyze a learner's daily note and return structured syntax feedback.
+
+    Public entry point called by the Writing Practice API routes. Dispatches to
+    Gemini, Groq, OpenRouter, or the built-in offline Syntax Coach according to
+    ``settings``.
+
+    Args:
+        title: Title of the daily note card.
+        content: Learner's written paragraph to review.
+        english_level: Learner's CEFR level (e.g. ``"B1"``) used to tailor tone
+            and explanations.
+        settings: Application settings containing provider selection and API keys.
+
+    Returns:
+        A validated ``WritingFeedback`` object containing encouragement,
+        ``corrected_text``, ``natural_version``, ``syntax_rules``, step-by-step
+        ``lessons``, and ``suggested_words``.
+
+    Raises:
+        WritingAIServiceError: If an external AI provider is misconfigured,
+            unreachable, rate-limited, or returns an invalid response.
+    """
     provider, model, api_key = _resolve_provider(settings)
 
     if provider == "local_coach":

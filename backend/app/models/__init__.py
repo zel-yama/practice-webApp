@@ -1,3 +1,4 @@
+from app.models.game import WordGameSession
 from app.models.item import Item
 from app.models.listening import ListeningVideo, TranscriptSegment
 from app.models.user import User
@@ -11,5 +12,6 @@ __all__ = [
     "User",
     "WordCategory",
     "SavedWord",
+    "WordGameSession",
     "DailyNote",
 ]

@@ -12,7 +12,7 @@ DEFAULT_FIXED_CATEGORIES: tuple[str, ...] = (
 )
 
 MAX_CUSTOM_CATEGORIES = 5
-MAX_WORDS_PER_USER = 100
+MAX_WORDS_PER_USER = 200
 MAX_CATEGORY_NAME_LENGTH = 40
 MAX_WORD_LENGTH = 60
 MAX_MEANING_LENGTH = 300
@@ -120,6 +120,9 @@ class SavedWordRead(BaseModel):
     category_id: int
     category_name: str
     category_is_fixed: bool
+    mastery_level: str = "new"
+    times_correct: int = 0
+    times_wrong: int = 0
     created_at: datetime
     updated_at: datetime
 

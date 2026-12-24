@@ -65,6 +65,9 @@ def _to_word_read(word: SavedWord, category: WordCategory) -> SavedWordRead:
         category_id=category.id,
         category_name=category.name,
         category_is_fixed=category.is_fixed,
+        mastery_level=word.mastery_level,
+        times_correct=word.times_correct,
+        times_wrong=word.times_wrong,
         created_at=word.created_at,
         updated_at=word.updated_at,
     )

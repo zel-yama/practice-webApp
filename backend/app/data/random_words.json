@@ -1,0 +1,842 @@
+[
+  {
+    "word": "bright",
+    "meaning": "Full of light, or clever and quick to learn.",
+    "example": "The morning sun made the kitchen feel warm and bright.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "travel",
+    "meaning": "To go from one place to another, especially far away.",
+    "example": "She hopes to travel across Japan next spring.",
+    "category_name": "Travel",
+    "level": "A1"
+  },
+  {
+    "word": "market",
+    "meaning": "A place where people buy and sell food or goods.",
+    "example": "We stopped by the street market to buy fresh fruit.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "listen",
+    "meaning": "To pay attention in order to hear something carefully.",
+    "example": "Please listen closely to the speaker's pronunciation.",
+    "category_name": "Communication",
+    "level": "A1"
+  },
+  {
+    "word": "friend",
+    "meaning": "A person you know well, like, and trust.",
+    "example": "My best friend helped me move into my new apartment.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "garden",
+    "meaning": "An area of land next to a house where flowers or vegetables grow.",
+    "example": "They planted tomatoes and herbs in the back garden.",
+    "category_name": "Nature",
+    "level": "A1"
+  },
+  {
+    "word": "ticket",
+    "meaning": "A small card or digital pass that allows you to travel or enter.",
+    "example": "Keep your train ticket ready for the conductor.",
+    "category_name": "Travel",
+    "level": "A1"
+  },
+  {
+    "word": "quiet",
+    "meaning": "Making very little or no noise; calm and peaceful.",
+    "example": "The library is my favorite quiet place to study.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "smile",
+    "meaning": "An expression on your face that shows happiness or warmth.",
+    "example": "A friendly smile makes strangers feel welcome.",
+    "category_name": "Emotions",
+    "level": "A1"
+  },
+  {
+    "word": "plan",
+    "meaning": "A set of decisions about how to do something in the future.",
+    "example": "We need a clear plan before starting the project.",
+    "category_name": "Work & Study",
+    "level": "A1"
+  },
+  {
+    "word": "coffee",
+    "meaning": "A popular hot drink made from roasted beans.",
+    "example": "He makes a cup of fresh coffee before opening his laptop.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "window",
+    "meaning": "An opening in a wall fitted with glass to let in light and air.",
+    "example": "Open the window so some cool evening air comes in.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "street",
+    "meaning": "A public road in a city or town with buildings on the sides.",
+    "example": "There is a small bakery just across the street.",
+    "category_name": "Travel",
+    "level": "A1"
+  },
+  {
+    "word": "dinner",
+    "meaning": "The main meal of the day, usually eaten in the evening.",
+    "example": "We cooked pasta together for dinner last night.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "letter",
+    "meaning": "A written message sent to someone, or a symbol of the alphabet.",
+    "example": "She wrote a long letter to her cousin abroad.",
+    "category_name": "Communication",
+    "level": "A1"
+  },
+  {
+    "word": "music",
+    "meaning": "Sounds arranged in a pleasant rhythm and melody.",
+    "example": "Soft music helps me focus while writing my daily notes.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "river",
+    "meaning": "A natural stream of water flowing toward a sea or lake.",
+    "example": "Boats slowly sailed down the wide river at dusk.",
+    "category_name": "Nature",
+    "level": "A1"
+  },
+  {
+    "word": "watch",
+    "meaning": "To look at something carefully for a period of time.",
+    "example": "Let's watch a short movie in English with subtitles.",
+    "category_name": "Daily Life",
+    "level": "A1"
+  },
+  {
+    "word": "summer",
+    "meaning": "The warmest season of the year between spring and autumn.",
+    "example": "The coastal town gets very lively every summer.",
+    "category_name": "Nature",
+    "level": "A1"
+  },
+  {
+    "word": "learn",
+    "meaning": "To gain knowledge or a new skill through study or practice.",
+    "example": "You learn faster when you practice a little bit every day.",
+    "category_name": "Work & Study",
+    "level": "A1"
+  },
+  {
+    "word": "bridge",
+    "meaning": "A structure built over a river or road so people can cross.",
+    "example": "We walked across the stone bridge at sunset.",
+    "category_name": "Travel",
+    "level": "A2"
+  },
+  {
+    "word": "simple",
+    "meaning": "Easy to understand or do; not complicated.",
+    "example": "The recipe uses five simple ingredients you already have.",
+    "category_name": "Ideas",
+    "level": "A2"
+  },
+  {
+    "word": "habit",
+    "meaning": "Something you do regularly, often without thinking about it.",
+    "example": "Reading ten pages before bed is a healthy daily habit.",
+    "category_name": "Daily Life",
+    "level": "A2"
+  },
+  {
+    "word": "gather",
+    "meaning": "To bring people or things together in one place.",
+    "example": "Let's gather around the table before the food gets cold.",
+    "category_name": "Daily Life",
+    "level": "A2"
+  },
+  {
+    "word": "honest",
+    "meaning": "Telling the truth and not cheating or stealing.",
+    "example": "Thank you for giving me your honest opinion.",
+    "category_name": "Emotions",
+    "level": "A2"
+  },
+  {
+    "word": "forest",
+    "meaning": "A large area of land covered closely with trees.",
+    "example": "Early in the morning, mist drifted through the forest.",
+    "category_name": "Nature",
+    "level": "A2"
+  },
+  {
+    "word": "share",
+    "meaning": "To divide something or tell others about an idea or experience.",
+    "example": "Feel free to share your notes with the rest of the class.",
+    "category_name": "Communication",
+    "level": "A2"
+  },
+  {
+    "word": "clever",
+    "meaning": "Quick to understand, learn, and find smart solutions.",
+    "example": "That was a clever shortcut to fix the layout bug.",
+    "category_name": "Work & Study",
+    "level": "A2"
+  },
+  {
+    "word": "moment",
+    "meaning": "A very short period of time.",
+    "example": "Pause for a moment and take a deep breath.",
+    "category_name": "Daily Life",
+    "level": "A2"
+  },
+  {
+    "word": "warmth",
+    "meaning": "A comfortable level of heat, or kind and friendly feeling.",
+    "example": "Everyone noticed the warmth of her welcome.",
+    "category_name": "Emotions",
+    "level": "A2"
+  },
+  {
+    "word": "advice",
+    "meaning": "An opinion or suggestion about what someone should do.",
+    "example": "My mentor gave me helpful advice before my first interview.",
+    "category_name": "Communication",
+    "level": "A2"
+  },
+  {
+    "word": "decide",
+    "meaning": "To think carefully and choose one option from several.",
+    "example": "We need to decide which city to visit first.",
+    "category_name": "Ideas",
+    "level": "A2"
+  },
+  {
+    "word": "polite",
+    "meaning": "Showing good manners and respect for other people.",
+    "example": "It is polite to thank someone after they help you.",
+    "category_name": "Communication",
+    "level": "A2"
+  },
+  {
+    "word": "memory",
+    "meaning": "The ability to remember things, or a past event you recall.",
+    "example": "Playing word games strengthens your long-term memory.",
+    "category_name": "Ideas",
+    "level": "A2"
+  },
+  {
+    "word": "weather",
+    "meaning": "The condition of the air outside, such as rain, wind, or sun.",
+    "example": "Check the weather forecast before packing for the hike.",
+    "category_name": "Nature",
+    "level": "A2"
+  },
+  {
+    "word": "arrive",
+    "meaning": "To reach a place at the end of a journey.",
+    "example": "Our bus will arrive at the central station around noon.",
+    "category_name": "Travel",
+    "level": "A2"
+  },
+  {
+    "word": "health",
+    "meaning": "The condition of a person's body and mind.",
+    "example": "Getting enough sleep is essential for good health.",
+    "category_name": "Daily Life",
+    "level": "A2"
+  },
+  {
+    "word": "notice",
+    "meaning": "To see, hear, or become aware of something.",
+    "example": "Did you notice the new vocabulary saved in your buffer?",
+    "category_name": "Ideas",
+    "level": "A2"
+  },
+  {
+    "word": "create",
+    "meaning": "To make something new using your skill or imagination.",
+    "example": "She loves to create small web apps on weekends.",
+    "category_name": "Tech",
+    "level": "A2"
+  },
+  {
+    "word": "calm",
+    "meaning": "Peaceful, relaxed, and not nervous or upset.",
+    "example": "Try to stay calm when speaking in front of a group.",
+    "category_name": "Emotions",
+    "level": "A2"
+  },
+  {
+    "word": "curious",
+    "meaning": "Eager to know or learn something new.",
+    "example": "Stay curious and ask questions whenever a word looks unfamiliar.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "balance",
+    "meaning": "A state where different things exist in fair or steady amounts.",
+    "example": "It takes effort to keep a healthy balance between work and rest.",
+    "category_name": "Daily Life",
+    "level": "B1"
+  },
+  {
+    "word": "explore",
+    "meaning": "To travel around a new place or study a topic in detail.",
+    "example": "We spent the weekend trying to explore hidden cafes.",
+    "category_name": "Travel",
+    "level": "B1"
+  },
+  {
+    "word": "fluent",
+    "meaning": "Able to speak or write a language easily and accurately.",
+    "example": "Practicing every day helps you become more fluent over time.",
+    "category_name": "Communication",
+    "level": "B1"
+  },
+  {
+    "word": "improve",
+    "meaning": "To make something better than it was before.",
+    "example": "Writing short daily notes will steadily improve your grammar.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "patient",
+    "meaning": "Able to wait calmly without getting annoyed or rushed.",
+    "example": "Learning a new skill requires you to be patient with yourself.",
+    "category_name": "Emotions",
+    "level": "B1"
+  },
+  {
+    "word": "routine",
+    "meaning": "The usual order and way that you do things each day.",
+    "example": "A short morning routine makes the whole day feel calmer.",
+    "category_name": "Daily Life",
+    "level": "B1"
+  },
+  {
+    "word": "inspire",
+    "meaning": "To give someone the confidence or desire to create or act.",
+    "example": "Great teachers inspire students to keep learning on their own.",
+    "category_name": "Emotions",
+    "level": "B1"
+  },
+  {
+    "word": "steady",
+    "meaning": "Happening in a regular, even way without sudden stops.",
+    "example": "Making steady progress beats cramming once a month.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "wander",
+    "meaning": "To walk slowly around a place without a strict destination.",
+    "example": "We loved to wander through the old town after dinner.",
+    "category_name": "Travel",
+    "level": "B1"
+  },
+  {
+    "word": "rely",
+    "meaning": "To trust or depend on someone or something.",
+    "example": "You can rely on context clues when guessing a new word.",
+    "category_name": "Communication",
+    "level": "B1"
+  },
+  {
+    "word": "outline",
+    "meaning": "A short summary showing the main points of a plan or text.",
+    "example": "Sketch a quick outline before writing the full essay.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "feature",
+    "meaning": "An important or noticeable part of something.",
+    "example": "Dark mode is my favorite feature in this web app.",
+    "category_name": "Tech",
+    "level": "B1"
+  },
+  {
+    "word": "achieve",
+    "meaning": "To successfully reach a goal through effort and focus.",
+    "example": "Small daily sessions help you achieve big language goals.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "context",
+    "meaning": "The surrounding words or situation that help explain a meaning.",
+    "example": "Seeing a word in context makes it much easier to remember.",
+    "category_name": "Communication",
+    "level": "B1"
+  },
+  {
+    "word": "journey",
+    "meaning": "An act of traveling from one place to another, or a process of growth.",
+    "example": "Learning a new language is a rewarding lifelong journey.",
+    "category_name": "Travel",
+    "level": "B1"
+  },
+  {
+    "word": "prepare",
+    "meaning": "To make yourself or something ready for a future event.",
+    "example": "Take ten minutes to prepare your questions before the call.",
+    "category_name": "Work & Study",
+    "level": "B1"
+  },
+  {
+    "word": "predict",
+    "meaning": "To say what you think will happen in the future based on clues.",
+    "example": "Can you predict how the story ends from the headline?",
+    "category_name": "Ideas",
+    "level": "B1"
+  },
+  {
+    "word": "reflect",
+    "meaning": "To think quietly and carefully about past events or ideas.",
+    "example": "Evening notes give you space to reflect on your day.",
+    "category_name": "Ideas",
+    "level": "B1"
+  },
+  {
+    "word": "support",
+    "meaning": "To help, encourage, or hold up someone or something.",
+    "example": "Good friends support you even when a task feels tough.",
+    "category_name": "Emotions",
+    "level": "B1"
+  },
+  {
+    "word": "genuine",
+    "meaning": "Real, true, and sincere rather than fake.",
+    "example": "Her gratitude felt completely genuine after the surprise.",
+    "category_name": "Emotions",
+    "level": "B2"
+  },
+  {
+    "word": "adapt",
+    "meaning": "To change your behavior or plans to fit a new situation.",
+    "example": "Good travelers quickly adapt when a flight schedule changes.",
+    "category_name": "Ideas",
+    "level": "B2"
+  },
+  {
+    "word": "clarity",
+    "meaning": "The quality of being clear, simple, and easy to understand.",
+    "example": "Short sentences bring immediate clarity to technical writing.",
+    "category_name": "Communication",
+    "level": "B2"
+  },
+  {
+    "word": "insight",
+    "meaning": "A deep and clear understanding of a complex situation.",
+    "example": "Her comment offered a helpful insight into the problem.",
+    "category_name": "Ideas",
+    "level": "B2"
+  },
+  {
+    "word": "capture",
+    "meaning": "To record a feeling, image, or idea accurately.",
+    "example": "That photo managed to capture the energy of the concert.",
+    "category_name": "Ideas",
+    "level": "B2"
+  },
+  {
+    "word": "vibrant",
+    "meaning": "Full of energy, life, and bright color.",
+    "example": "The festival filled the downtown streets with vibrant music.",
+    "category_name": "Travel",
+    "level": "B2"
+  },
+  {
+    "word": "grasp",
+    "meaning": "To understand an idea clearly, or to hold firmly.",
+    "example": "Once you grasp the pattern, the verb tenses feel natural.",
+    "category_name": "Work & Study",
+    "level": "B2"
+  },
+  {
+    "word": "pattern",
+    "meaning": "A repeated arrangement, design, or predictable way things happen.",
+    "example": "Noticing a grammar pattern beats memorizing isolated rules.",
+    "category_name": "Work & Study",
+    "level": "B2"
+  },
+  {
+    "word": "refine",
+    "meaning": "To improve something by making small, careful adjustments.",
+    "example": "Let's refine the puzzle layout so it feels great on mobile.",
+    "category_name": "Tech",
+    "level": "B2"
+  },
+  {
+    "word": "outcome",
+    "meaning": "The final result or effect of an action or process.",
+    "example": "We celebrated the positive outcome of our weekend hackathon.",
+    "category_name": "Work & Study",
+    "level": "B2"
+  },
+  {
+    "word": "trigger",
+    "meaning": "To cause an event, process, or reaction to start.",
+    "example": "Hearing a familiar song can trigger vivid childhood memories.",
+    "category_name": "Ideas",
+    "level": "B2"
+  },
+  {
+    "word": "sustain",
+    "meaning": "To keep something going steadily over a long period of time.",
+    "example": "Fun mini-games help you sustain a daily practice streak.",
+    "category_name": "Daily Life",
+    "level": "B2"
+  },
+  {
+    "word": "enhance",
+    "meaning": "To increase or further improve the quality or value of something.",
+    "example": "Adding audio clues will enhance the Wordle experience.",
+    "category_name": "Tech",
+    "level": "B2"
+  },
+  {
+    "word": "resolve",
+    "meaning": "To find a clear solution to a problem, or firm determination.",
+    "example": "They worked together to resolve the database timeout quickly.",
+    "category_name": "Work & Study",
+    "level": "B2"
+  },
+  {
+    "word": "empathy",
+    "meaning": "The ability to understand and share another person's feelings.",
+    "example": "Good communication starts with listening and showing empathy.",
+    "category_name": "Emotions",
+    "level": "B2"
+  },
+  {
+    "word": "horizon",
+    "meaning": "The line where the earth seems to meet the sky, or the limit of experience.",
+    "example": "Reading international news expands your cultural horizon.",
+    "category_name": "Nature",
+    "level": "B2"
+  },
+  {
+    "word": "venture",
+    "meaning": "A bold new project, journey, or activity that involves some risk.",
+    "example": "Starting an open-source project felt like an exciting venture.",
+    "category_name": "Work & Study",
+    "level": "B2"
+  },
+  {
+    "word": "precise",
+    "meaning": "Exact, accurate, and clearly defined without vagueness.",
+    "example": "Choosing a precise verb makes your writing much stronger.",
+    "category_name": "Communication",
+    "level": "B2"
+  },
+  {
+    "word": "foster",
+    "meaning": "To encourage the growth or development of something positive.",
+    "example": "Relaxed practice tools foster real confidence in speaking.",
+    "category_name": "Ideas",
+    "level": "B2"
+  },
+  {
+    "word": "mindful",
+    "meaning": "Paying calm, deliberate attention to the present moment.",
+    "example": "Try to stay mindful of your breathing when speaking quickly.",
+    "category_name": "Emotions",
+    "level": "B2"
+  },
+  {
+    "word": "resilient",
+    "meaning": "Able to recover quickly after difficulties or setbacks.",
+    "example": "A resilient learner treats mistakes as useful feedback.",
+    "category_name": "Emotions",
+    "level": "C1"
+  },
+  {
+    "word": "nuance",
+    "meaning": "A small, subtle difference in meaning, tone, or feeling.",
+    "example": "Listening to real conversations teaches you the nuance of idioms.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "concise",
+    "meaning": "Giving a lot of information clearly in very few words.",
+    "example": "Keep your project summary concise and easy to scan.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "catalyst",
+    "meaning": "Something that causes a major change or speeds up an event.",
+    "example": "Moving abroad became the catalyst for her confidence in English.",
+    "category_name": "Ideas",
+    "level": "C1"
+  },
+  {
+    "word": "pragmatic",
+    "meaning": "Dealing with problems in a practical, realistic way.",
+    "example": "We took a pragmatic approach and shipped the core game first.",
+    "category_name": "Work & Study",
+    "level": "C1"
+  },
+  {
+    "word": "eloquent",
+    "meaning": "Expressing ideas clearly, smoothly, and persuasively.",
+    "example": "She gave an eloquent speech without looking at her notes.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "candid",
+    "meaning": "Open, direct, and honest even about difficult topics.",
+    "example": "I appreciate your candid review of my draft.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "thrive",
+    "meaning": "To grow strongly, succeed, and feel energized.",
+    "example": "Most learners thrive when practice feels playful rather than forced.",
+    "category_name": "Ideas",
+    "level": "C1"
+  },
+  {
+    "word": "subtle",
+    "meaning": "Not immediately obvious; delicate or understated.",
+    "example": "There is a subtle shift in tone between those two phrases.",
+    "category_name": "Ideas",
+    "level": "C1"
+  },
+  {
+    "word": "tangible",
+    "meaning": "Real and clear enough to be touched, seen, or measured.",
+    "example": "Seeing your mastered word count grow gives tangible motivation.",
+    "category_name": "Work & Study",
+    "level": "C1"
+  },
+  {
+    "word": "cohesive",
+    "meaning": "Sticking together smoothly as one well-connected whole.",
+    "example": "Good transitions turn scattered thoughts into a cohesive story.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "alleviate",
+    "meaning": "To make pain, stress, or a difficulty less severe.",
+    "example": "A short walk outside can alleviate afternoon fatigue.",
+    "category_name": "Daily Life",
+    "level": "C1"
+  },
+  {
+    "word": "versatile",
+    "meaning": "Able to adapt or be used effectively for many tasks.",
+    "example": "Python is a versatile language used for web backends and AI.",
+    "category_name": "Tech",
+    "level": "C1"
+  },
+  {
+    "word": "diligent",
+    "meaning": "Showing steady care and thorough effort in your work.",
+    "example": "Her diligent practice paid off during the interview.",
+    "category_name": "Work & Study",
+    "level": "C1"
+  },
+  {
+    "word": "bolster",
+    "meaning": "To support, strengthen, or boost something.",
+    "example": "Reading real articles every week will bolster your vocabulary.",
+    "category_name": "Work & Study",
+    "level": "C1"
+  },
+  {
+    "word": "coherent",
+    "meaning": "Logical, clear, and consistent so everything fits together.",
+    "example": "Her presentation offered a coherent explanation of the API.",
+    "category_name": "Communication",
+    "level": "C1"
+  },
+  {
+    "word": "mitigate",
+    "meaning": "To make something harmful, unpleasant, or bad less severe.",
+    "example": "Caching responses helps mitigate slow external API calls.",
+    "category_name": "Tech",
+    "level": "C1"
+  },
+  {
+    "word": "leverage",
+    "meaning": "To use an existing advantage or tool to get better results.",
+    "example": "You can leverage your daily notes to build speaking topics.",
+    "category_name": "Work & Study",
+    "level": "C1"
+  },
+  {
+    "word": "intuitive",
+    "meaning": "Easy to understand or use immediately without instructions.",
+    "example": "The mode toggle makes switching word sources feel intuitive.",
+    "category_name": "Tech",
+    "level": "C1"
+  },
+  {
+    "word": "plausible",
+    "meaning": "Seeming reasonable, believable, or likely to be true.",
+    "example": "That sounds like a plausible explanation for the missing key.",
+    "category_name": "Ideas",
+    "level": "C1"
+  },
+  {
+    "word": "lucid",
+    "meaning": "Expressed clearly and easy to follow; mentally clear.",
+    "example": "He wrote a lucid explanation of how SQL indexes work.",
+    "category_name": "Tech",
+    "level": "C2"
+  },
+  {
+    "word": "serene",
+    "meaning": "Calm, peaceful, and free from worry or noise.",
+    "example": "The lake looked completely serene before sunrise.",
+    "category_name": "Nature",
+    "level": "C2"
+  },
+  {
+    "word": "endeavor",
+    "meaning": "A serious effort or attempt to achieve a goal.",
+    "example": "Building your first full-stack app is a rewarding endeavor.",
+    "category_name": "Work & Study",
+    "level": "C2"
+  },
+  {
+    "word": "astute",
+    "meaning": "Sharp and quick at noticing details or judging situations.",
+    "example": "That was an astute observation about how users navigate the page.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "ephemeral",
+    "meaning": "Lasting for only a very short period of time.",
+    "example": "The pink glow of the evening sky was brief and ephemeral.",
+    "category_name": "Nature",
+    "level": "C2"
+  },
+  {
+    "word": "tenacious",
+    "meaning": "Holding firmly to a goal and refusing to give up easily.",
+    "example": "A tenacious debugger eventually tracks down even rare race bugs.",
+    "category_name": "Work & Study",
+    "level": "C2"
+  },
+  {
+    "word": "quintet",
+    "meaning": "A group of five people or things performing or working together.",
+    "example": "A jazz quintet played softly in the corner of the courtyard.",
+    "category_name": "Daily Life",
+    "level": "C2"
+  },
+  {
+    "word": "succinct",
+    "meaning": "Briefly and clearly expressed without wasted words.",
+    "example": "Write a succinct commit message explaining why the change matters.",
+    "category_name": "Communication",
+    "level": "C2"
+  },
+  {
+    "word": "equanimity",
+    "meaning": "Mental calmness and composure, especially in difficult moments.",
+    "example": "She handled the live demo glitch with impressive equanimity.",
+    "category_name": "Emotions",
+    "level": "C2"
+  },
+  {
+    "word": "veracity",
+    "meaning": "Accuracy, truthfulness, and faithfulness to the facts.",
+    "example": "Always check the veracity of a quote before citing it.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "alacrity",
+    "meaning": "Brisk and cheerful readiness or eagerness.",
+    "example": "He accepted the invitation to lead the workshop with alacrity.",
+    "category_name": "Emotions",
+    "level": "C2"
+  },
+  {
+    "word": "ebullient",
+    "meaning": "Cheerful, lively, and overflowing with enthusiasm.",
+    "example": "The ebullient crowd cheered as the final puzzle was solved.",
+    "category_name": "Emotions",
+    "level": "C2"
+  },
+  {
+    "word": "fastidious",
+    "meaning": "Very attentive to and concerned about accuracy and detail.",
+    "example": "She is fastidious about keeping her API schemas cleanly typed.",
+    "category_name": "Work & Study",
+    "level": "C2"
+  },
+  {
+    "word": "sagacious",
+    "meaning": "Wise, thoughtful, and showing good judgment.",
+    "example": "Splitting data from code proved to be a sagacious design choice.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "audacious",
+    "meaning": "Willing to take bold risks or try daring new ideas.",
+    "example": "Redesigning the entire curriculum in one summer was an audacious goal.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "cogent",
+    "meaning": "Clear, logical, and convincing in argument or explanation.",
+    "example": "He made a cogent case for caching the JSON dictionary in memory.",
+    "category_name": "Communication",
+    "level": "C2"
+  },
+  {
+    "word": "epiphany",
+    "meaning": "A sudden moment of clear realization or understanding.",
+    "example": "She had an epiphany about recursion while drawing the call stack.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "luminous",
+    "meaning": "Full of or shedding steady light; bright and clear.",
+    "example": "A luminous full moon rose quietly behind the mountains.",
+    "category_name": "Nature",
+    "level": "C2"
+  },
+  {
+    "word": "paradox",
+    "meaning": "A seemingly contradictory statement that turns out to hold truth.",
+    "example": "Slowing down to practice carefully often creates the paradox of faster fluency.",
+    "category_name": "Ideas",
+    "level": "C2"
+  },
+  {
+    "word": "catalytic",
+    "meaning": "Acting like a spark that speeds up meaningful change.",
+    "example": "Her feedback had a catalytic effect on the whole team.",
+    "category_name": "Ideas",
+    "level": "C2"
+  }
+]

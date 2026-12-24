@@ -1,5 +1,5 @@
 export const MAX_CUSTOM_CATEGORIES = 5;
-export const MAX_WORDS_PER_USER = 100;
+export const MAX_WORDS_PER_USER = 200;
 export const MAX_CATEGORY_NAME_LENGTH = 40;
 export const MAX_WORD_LENGTH = 60;
 export const MAX_MEANING_LENGTH = 300;
@@ -37,6 +37,9 @@ export type SavedWord = {
   category_id: number;
   category_name: string;
   category_is_fixed: boolean;
+  mastery_level?: "new" | "learning" | "mastered";
+  times_correct?: number;
+  times_wrong?: number;
   created_at: string;
   updated_at: string;
 };

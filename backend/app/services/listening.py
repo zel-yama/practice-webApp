@@ -3,7 +3,7 @@ import re
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from sqlalchemy import func, select
@@ -17,15 +17,27 @@ from app.schemas.listening import (
 )
 
 DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en"
+TTS_AUDIO_API_URL = "https://translate.google.com/translate_tts"
 PRONUNCIATION_CACHE_TTL_SECONDS = 3600
 PRONUNCIATION_NOT_FOUND_TTL_SECONDS = 600
 MAX_PRONUNCIATION_CACHE_SIZE = 500
+AUDIO_CACHE_TTL_SECONDS = 3600
+MAX_AUDIO_CACHE_SIZE = 300
 CLIP_LEAD_IN_SECONDS = 1.5
 
 _ACCENT_URL_PATTERN = re.compile(r"[-_/](us|uk|au)(?:[-_.]|$)", re.IGNORECASE)
+_TTS_LANG_BY_ACCENT: dict[str, str] = {
+    "us": "en-US",
+    "uk": "en-GB",
+    "au": "en-AU",
+    "all": "en-US",
+}
 
 # Simple bounded in-memory cache: {lowercase_word: (expires_at_timestamp, PronunciationInfo)}
 _PRONUNCIATION_CACHE: dict[str, tuple[float, PronunciationInfo]] = {}
+
+# Bounded in-memory cache for MP3 pronunciation bytes: {(lowercase_word, lang): (expires_at, bytes)}
+_AUDIO_CACHE: dict[tuple[str, str], tuple[float, bytes]] = {}
 
 
 # Collapse repeated spaces, normalize curly apostrophes, and trim whitespace so searches stay clean.
@@ -161,23 +173,105 @@ def _store_cached_pronunciation(cache_key: str, info: PronunciationInfo, ttl_sec
     _PRONUNCIATION_CACHE[cache_key] = (now + ttl_seconds, info)
 
 
-# Fetch IPA phonetics and audio pronunciation for a word from dictionaryapi.dev with accent-aware selection.
+# Build backend audio endpoint URLs for US, UK, and AU accents so playback never relies on dead external MP3 links.
+def _build_pronunciation_audios(word: str) -> list[PronunciationAudio]:
+    cleaned = normalize_search_query(word)
+    if not cleaned:
+        return []
+    return [
+        PronunciationAudio(
+            accent=accent_code,
+            audio_url=f"/api/listening/audio?{urlencode({'word': cleaned, 'accent': accent_code})}",
+        )
+        for accent_code in ("us", "uk", "au")
+    ]
+
+
+# Store MP3 bytes in the bounded audio cache and evict expired or oldest entries.
+def _store_cached_audio(cache_key: tuple[str, str], audio_bytes: bytes) -> None:
+    now = time.time()
+    if len(_AUDIO_CACHE) >= MAX_AUDIO_CACHE_SIZE:
+        expired_keys = [k for k, (exp, _) in _AUDIO_CACHE.items() if now >= exp]
+        for k in expired_keys:
+            _AUDIO_CACHE.pop(k, None)
+        if len(_AUDIO_CACHE) >= MAX_AUDIO_CACHE_SIZE:
+            oldest_key = next(iter(_AUDIO_CACHE))
+            _AUDIO_CACHE.pop(oldest_key, None)
+    _AUDIO_CACHE[cache_key] = (now + AUDIO_CACHE_TTL_SECONDS, audio_bytes)
+
+
+# Fetch MP3 pronunciation audio bytes for a word/phrase in the requested English accent.
+def fetch_pronunciation_audio(word: str, accent: str = "all") -> bytes | None:
+    cleaned = normalize_search_query(word)
+    if not cleaned or len(cleaned) > 60:
+        return None
+
+    lang = _TTS_LANG_BY_ACCENT.get(accent.lower(), "en-US")
+    cache_key = (cleaned.lower(), lang)
+    now = time.time()
+
+    cached = _AUDIO_CACHE.get(cache_key)
+    if cached is not None:
+        expires_at, audio_bytes = cached
+        if now < expires_at:
+            return audio_bytes
+        _AUDIO_CACHE.pop(cache_key, None)
+
+    query_string = urlencode(
+        {
+            "ie": "UTF-8",
+            "client": "tw-ob",
+            "tl": lang,
+            "q": cleaned,
+        }
+    )
+    url = f"{TTS_AUDIO_API_URL}?{query_string}"
+    request = Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "audio/mpeg, audio/*;q=0.9, */*;q=0.8",
+        },
+    )
+
+    try:
+        with urlopen(request, timeout=6) as response:
+            content_type = str(response.headers.get("Content-Type") or "").lower()
+            audio_bytes = response.read()
+        if not audio_bytes or "audio" not in content_type:
+            return None
+        _store_cached_audio(cache_key, audio_bytes)
+        return audio_bytes
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        return None
+
+
+# Fetch IPA phonetics and audio pronunciation for a word from dictionaryapi.dev with reliable backend MP3 tracks.
 def fetch_pronunciation(word: str, preferred_accent: str = "all") -> PronunciationInfo:
+    normalized = normalize_search_query(word)
     cleaned = _clean_dictionary_lookup_word(word)
     cache_key = cleaned.lower()
     now = time.time()
+    backend_audios = _build_pronunciation_audios(cleaned or normalized)
 
-    # Free Dictionary API mainly indexes single words; skip network call for long phrases.
+    # Free Dictionary API mainly indexes single words; skip dictionary lookup for long phrases but still provide audio.
     if not cleaned or len(cleaned.split()) > 2:
-        return PronunciationInfo(word=normalize_search_query(word), source="fallback")
+        return PronunciationInfo(
+            word=normalized,
+            audio_url=_select_preferred_audio(backend_audios, preferred_accent),
+            audios=backend_audios,
+            source="fallback",
+        )
 
     cached = _PRONUNCIATION_CACHE.get(cache_key)
     if cached is not None:
         expires_at, cached_info = cached
         if now < expires_at:
+            audios = backend_audios or cached_info.audios
             return cached_info.model_copy(
                 update={
-                    "audio_url": _select_preferred_audio(cached_info.audios, preferred_accent),
+                    "audios": audios,
+                    "audio_url": _select_preferred_audio(audios, preferred_accent),
                 }
             )
         _PRONUNCIATION_CACHE.pop(cache_key, None)
@@ -199,9 +293,12 @@ def fetch_pronunciation(word: str, preferred_accent: str = "all") -> Pronunciati
         # Transient network/timeout errors return fallback immediately without poisoning the cache.
         info = PronunciationInfo(word=cleaned, source="fallback")
 
+    # Prefer our reliable backend MP3 tracks over dictionaryapi.dev media links (which often return 404).
+    audios = backend_audios or info.audios
     return info.model_copy(
         update={
-            "audio_url": _select_preferred_audio(info.audios, preferred_accent),
+            "audios": audios,
+            "audio_url": _select_preferred_audio(audios, preferred_accent),
         }
     )
 

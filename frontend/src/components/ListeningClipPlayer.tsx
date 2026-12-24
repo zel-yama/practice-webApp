@@ -162,6 +162,9 @@ export function ListeningClipPlayer({
   const playbackRateRef = useRef<0.75 | 1>(1);
   const [hideCaptions, setHideCaptions] = useState(false);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const [useFallbackIframe, setUseFallbackIframe] = useState(false);
+  const [fallbackAutoplay, setFallbackAutoplay] = useState(false);
+  const [fallbackReloadKey, setFallbackReloadKey] = useState(0);
 
   useEffect(() => {
     playbackRateRef.current = playbackRate;
@@ -177,6 +180,10 @@ export function ListeningClipPlayer({
 
   // Create the YouTube player inside an imperative mount node so React Strict Mode never conflicts with YT's iframe replacement.
   useEffect(() => {
+    if (useFallbackIframe) {
+      return;
+    }
+
     const initialClip = activeClipRef.current;
     const container = containerRef.current;
     if (!initialClip || !container) {
@@ -205,7 +212,8 @@ export function ListeningClipPlayer({
           playerVars: {
             start: Math.floor(clipToLoad.start_seconds),
             rel: 0,
-            modestbranding: 1,
+            playsinline: 1,
+            enablejsapi: 1,
             origin: window.location.origin,
           },
           events: {
@@ -213,28 +221,52 @@ export function ListeningClipPlayer({
               if (cancelled) return;
               isPlayerReadyRef.current = true;
               setPlayerError(null);
-              event.target.setPlaybackRate(playbackRateRef.current);
+              if (playbackRateRef.current !== 1) {
+                event.target.setPlaybackRate(playbackRateRef.current);
+              }
               const latestClip = activeClipRef.current;
               if (latestClip && latestClip.segment_id !== clipToLoad.segment_id) {
                 event.target.loadVideoById({
                   videoId: latestClip.youtube_id,
-                  startSeconds: latestClip.start_seconds,
+                  startSeconds: Math.floor(latestClip.start_seconds),
                 });
               }
             },
             onError: (event) => {
               if (cancelled) return;
+              // Error 5 (HTML5 player error) often happens with YT.Player + strict browser tracking/cookie settings.
+              // Automatically switch to a clean privacy-enhanced iframe embed instead of leaving the player stuck.
+              if (event.data === 5 || event.data === 153) {
+                setUseFallbackIframe(true);
+                setPlayerError(
+                  `Switched to standard YouTube embed after HTML5 player error (${event.data}). If playback still fails, disable strict tracking protection / ad blockers for localhost or click "Watch on YouTube".`
+                );
+                return;
+              }
               setPlayerError(
                 `YouTube player could not play this clip (error code ${event.data}). Try "Next Clip" or "Watch on YouTube".`
               );
             },
           },
         });
+
+        // Ensure the generated iframe includes YouTube's required referrerpolicy and media allow attributes.
+        const iframe = containerRef.current.querySelector("iframe");
+        if (iframe) {
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          iframe.setAttribute(
+            "allow",
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          );
+        }
       })
       .catch((err) => {
         if (cancelled) return;
+        setUseFallbackIframe(true);
         setPlayerError(
-          err instanceof Error ? err.message : "Could not load YouTube player."
+          err instanceof Error
+            ? `${err.message} Switched to standard YouTube embed.`
+            : "Switched to standard YouTube embed."
         );
       });
 
@@ -253,30 +285,42 @@ export function ListeningClipPlayer({
         containerRef.current.innerHTML = "";
       }
     };
-  }, []);
+  }, [useFallbackIframe]);
 
   // Load and seek to the selected clip whenever the active clip changes (without restarting on speed toggle).
   useEffect(() => {
-    if (!activeClip || !playerRef.current || !isPlayerReadyRef.current) {
+    if (
+      useFallbackIframe ||
+      !activeClip ||
+      !playerRef.current ||
+      !isPlayerReadyRef.current
+    ) {
       return;
     }
     setPlayerError(null);
     playerRef.current.loadVideoById({
       videoId: activeClip.youtube_id,
-      startSeconds: activeClip.start_seconds,
+      startSeconds: Math.floor(activeClip.start_seconds),
     });
-    playerRef.current.setPlaybackRate(playbackRateRef.current);
-  }, [activeClip]);
+    if (playbackRateRef.current !== 1) {
+      playerRef.current.setPlaybackRate(playbackRateRef.current);
+    }
+  }, [activeClip, useFallbackIframe]);
 
   if (!activeClip) {
     return null;
   }
 
   function handleReplay() {
+    if (useFallbackIframe) {
+      setFallbackAutoplay(true);
+      setFallbackReloadKey((prev) => prev + 1);
+      return;
+    }
     if (!playerRef.current || !isPlayerReadyRef.current) {
       return;
     }
-    playerRef.current.seekTo(activeClip.start_seconds, true);
+    playerRef.current.seekTo(Math.floor(activeClip.start_seconds), true);
     playerRef.current.setPlaybackRate(playbackRate);
     playerRef.current.playVideo();
   }
@@ -290,12 +334,16 @@ export function ListeningClipPlayer({
   }
 
   function handlePrev() {
+    setFallbackAutoplay(false);
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : clips.length - 1));
   }
 
   function handleNext() {
+    setFallbackAutoplay(false);
     setCurrentIndex((prev) => (prev + 1 < clips.length ? prev + 1 : 0));
   }
+
+  const fallbackEmbedSrc = `https://www.youtube-nocookie.com/embed/${activeClip.youtube_id}?start=${Math.floor(activeClip.start_seconds)}&rel=0&playsinline=1${fallbackAutoplay ? "&autoplay=1" : ""}`;
 
   return (
     <div className="space-y-4 rounded-xl border border-line-subtle bg-surface-subtle p-4 sm:p-5">
@@ -339,7 +387,19 @@ export function ListeningClipPlayer({
 
       <div className="overflow-hidden rounded-xl border border-line bg-black">
         <div className="aspect-video w-full">
-          <div ref={containerRef} className="h-full w-full" />
+          {useFallbackIframe ? (
+            <iframe
+              key={`${activeClip.segment_id}-${fallbackReloadKey}`}
+              src={fallbackEmbedSrc}
+              title={activeClip.video_title}
+              className="h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : (
+            <div ref={containerRef} className="h-full w-full" />
+          )}
         </div>
       </div>
 

@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ListeningClipPlayer } from "@/components/ListeningClipPlayer";
 import { usePracticeUser } from "@/components/PracticeShell";
 import { YouGlishWidget } from "@/components/YouGlishWidget";
-import { apiFetch } from "@/lib/api";
+import { API_URL, apiFetch } from "@/lib/api";
 import {
   ACCENT_OPTIONS,
   formatAccentLabel,
@@ -31,6 +31,11 @@ function speakWithBrowserVoice(
     return false;
   }
 
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) {
+    return false;
+  }
+
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(word);
   utterance.rate = rate;
@@ -44,6 +49,7 @@ export default function ListeningPage() {
   const { token } = usePracticeUser();
   const tokenRef = useRef(token);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioObjectUrlRef = useRef<string | null>(null);
 
   const [wordInput, setWordInput] = useState("");
   const [accent, setAccent] = useState<AccentFilter>("all");
@@ -91,10 +97,14 @@ export default function ListeningPage() {
     };
   }, []);
 
-  // Stop any playing audio when leaving the page.
+  // Stop any playing audio and release Blob URLs when leaving the page.
   useEffect(() => {
     return () => {
       audioRef.current?.pause();
+      if (audioObjectUrlRef.current) {
+        URL.revokeObjectURL(audioObjectUrlRef.current);
+        audioObjectUrlRef.current = null;
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -164,27 +174,60 @@ export default function ListeningPage() {
     }
   }
 
-  function handlePlayAudio(audioUrl: string | null, rate: number, word: string) {
+  async function handlePlayAudio(
+    audioUrl: string | null,
+    rate: number,
+    word: string
+  ) {
     setAudioMessage(null);
     audioRef.current?.pause();
+    if (audioObjectUrlRef.current) {
+      URL.revokeObjectURL(audioObjectUrlRef.current);
+      audioObjectUrlRef.current = null;
+    }
 
     if (audioUrl) {
-      const audio = new Audio(audioUrl);
-      audio.playbackRate = rate;
-      audioRef.current = audio;
-      audio.play().catch(() => {
+      try {
+        let playableUrl = audioUrl;
+
+        // Authenticated backend MP3 endpoint: fetch with JWT and play via a Blob URL.
+        if (audioUrl.startsWith("/api/")) {
+          const activeToken = tokenRef.current;
+          if (!activeToken) {
+            setAudioMessage("Please sign in again to play pronunciation audio.");
+            return;
+          }
+          const response = await fetch(`${API_URL}${audioUrl}`, {
+            headers: { Authorization: `Bearer ${activeToken}` },
+          });
+          if (!response.ok) {
+            throw new Error(`Audio request failed (${response.status})`);
+          }
+          const blob = await response.blob();
+          playableUrl = URL.createObjectURL(blob);
+          audioObjectUrlRef.current = playableUrl;
+        }
+
+        const audio = new Audio(playableUrl);
+        audio.playbackRate = rate;
+        audioRef.current = audio;
+        await audio.play();
+        return;
+      } catch {
         const spoke = speakWithBrowserVoice(word, accent, rate);
         if (!spoke) {
-          setAudioMessage("Audio playback was blocked by your browser.");
+          setAudioMessage(
+            "Could not play audio. Check your browser sound permissions or try again."
+          );
         }
-      });
-      return;
+        return;
+      }
     }
 
     const spoke = speakWithBrowserVoice(word, accent, rate);
     if (!spoke) {
       setAudioMessage(
-        "No dictionary audio found and your browser does not support speech synthesis."
+        "No pronunciation audio available and your browser has no speech voices installed."
       );
     }
   }

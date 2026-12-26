@@ -20,12 +20,6 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
     openrouter_api_key: str = ""
     openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
-    seed_user_email: str = "demo@practicewebapp.com"
-    seed_user_password: str = "Password123!"
-    seed_user_first_name: str = "Demo"
-    seed_user_last_name: str = "Learner"
-    seed_user_english_level: str = "B1"
-    seed_user_interests: list[str] = ["technology", "science", "world"]
 
     model_config = SettingsConfigDict(
         env_file=".env",

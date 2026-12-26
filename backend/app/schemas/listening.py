@@ -20,24 +20,8 @@ class PronunciationInfo(BaseModel):
     source: str = "fallback"
 
 
-class ListeningClip(BaseModel):
-    segment_id: int
-    youtube_id: str
-    video_title: str
-    channel_name: str
-    accent: str
-    start_seconds: float
-    exact_start_seconds: float
-    duration_seconds: float
-    text: str
-    context_before: str | None = None
-    context_after: str | None = None
-
-
 class ListeningSearchResponse(BaseModel):
     query: str
     accent: AccentFilter
     pronunciation: PronunciationInfo
-    clips: list[ListeningClip]
-    total_clips: int
-    indexed_video_count: int
+    youglish_url: str

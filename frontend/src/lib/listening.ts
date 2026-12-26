@@ -15,27 +15,11 @@ export type PronunciationInfo = {
   source: string;
 };
 
-export type ListeningClip = {
-  segment_id: number;
-  youtube_id: string;
-  video_title: string;
-  channel_name: string;
-  accent: string;
-  start_seconds: number;
-  exact_start_seconds: number;
-  duration_seconds: number;
-  text: string;
-  context_before: string | null;
-  context_after: string | null;
-};
-
 export type ListeningSearchResponse = {
   query: string;
   accent: AccentFilter;
   pronunciation: PronunciationInfo;
-  clips: ListeningClip[];
-  total_clips: number;
-  indexed_video_count: number;
+  youglish_url: string;
 };
 
 export const ACCENT_OPTIONS: { value: AccentFilter; label: string }[] = [
@@ -45,11 +29,17 @@ export const ACCENT_OPTIONS: { value: AccentFilter; label: string }[] = [
   { value: "au", label: "AU" },
 ];
 
-export function formatTimestamp(seconds: number): string {
-  const safe = Math.max(0, Math.floor(seconds));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
+export function buildYouGlishUrl(word: string, accent: AccentFilter): string {
+  const encoded = encodeURIComponent(word.trim());
+  const accentSuffix =
+    accent === "us"
+      ? "/us"
+      : accent === "uk"
+        ? "/uk"
+        : accent === "au"
+          ? "/aus"
+          : "";
+  return `https://youglish.com/pronounce/${encoded}/english${accentSuffix}`;
 }
 
 export function formatAccentLabel(accent: string): string {

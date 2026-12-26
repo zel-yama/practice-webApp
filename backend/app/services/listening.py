@@ -6,24 +6,19 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session, selectinload
-
-from app.models.listening import ListeningVideo, TranscriptSegment
 from app.schemas.listening import (
-    ListeningClip,
     PronunciationAudio,
     PronunciationInfo,
 )
 
 DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en"
 TTS_AUDIO_API_URL = "https://translate.google.com/translate_tts"
+YOUGLISH_BASE_URL = "https://youglish.com/pronounce"
 PRONUNCIATION_CACHE_TTL_SECONDS = 3600
 PRONUNCIATION_NOT_FOUND_TTL_SECONDS = 600
 MAX_PRONUNCIATION_CACHE_SIZE = 500
 AUDIO_CACHE_TTL_SECONDS = 3600
 MAX_AUDIO_CACHE_SIZE = 300
-CLIP_LEAD_IN_SECONDS = 1.5
 
 _ACCENT_URL_PATTERN = re.compile(r"[-_/](us|uk|au)(?:[-_.]|$)", re.IGNORECASE)
 _TTS_LANG_BY_ACCENT: dict[str, str] = {
@@ -31,6 +26,11 @@ _TTS_LANG_BY_ACCENT: dict[str, str] = {
     "uk": "en-GB",
     "au": "en-AU",
     "all": "en-US",
+}
+_YOUGLISH_ACCENT_SEGMENT: dict[str, str] = {
+    "us": "/us",
+    "uk": "/uk",
+    "au": "/aus",
 }
 
 # Simple bounded in-memory cache: {lowercase_word: (expires_at_timestamp, PronunciationInfo)}
@@ -46,14 +46,17 @@ def normalize_search_query(raw_query: str) -> str:
     return " ".join(normalized.strip().split())
 
 
+# Build the direct YouGlish web URL for a searched English word/phrase and optional accent filter.
+def build_youglish_url(word: str, accent: str = "all") -> str:
+    cleaned = normalize_search_query(word)
+    encoded_word = quote(cleaned, safe="")
+    accent_suffix = _YOUGLISH_ACCENT_SEGMENT.get(accent.lower(), "")
+    return f"{YOUGLISH_BASE_URL}/{encoded_word}/english{accent_suffix}"
+
+
 # Clean a word for dictionaryapi.dev by stripping surrounding punctuation while keeping apostrophes/hyphens.
 def _clean_dictionary_lookup_word(word: str) -> str:
     return normalize_search_query(word).strip(".,!?;:\"'()[]{}")
-
-
-# Escape PostgreSQL LIKE/ILIKE wildcard characters so '%' and '_' are searched as literal characters.
-def _escape_like_pattern(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 # Detect whether an IPA string from dictionaryapi.dev is a broken suffix/prefix fragment (e.g. '/-mɪnt/').
@@ -301,228 +304,3 @@ def fetch_pronunciation(word: str, preferred_accent: str = "all") -> Pronunciati
             "audio_url": _select_preferred_audio(audios, preferred_accent),
         }
     )
-
-
-# Load the previous and next caption line for all selected segments in one SQL query using LAG/LEAD.
-def _get_neighbor_contexts_batch(
-    db: Session,
-    selected_rows: list[TranscriptSegment],
-) -> dict[int, tuple[str | None, str | None]]:
-    if not selected_rows:
-        return {}
-
-    segment_ids = [row.id for row in selected_rows]
-    video_ids = list({row.video_id for row in selected_rows})
-
-    ordered_window = select(
-        TranscriptSegment.id.label("id"),
-        func.lag(TranscriptSegment.text)
-        .over(
-            partition_by=TranscriptSegment.video_id,
-            order_by=(TranscriptSegment.start_seconds.asc(), TranscriptSegment.id.asc()),
-        )
-        .label("context_before"),
-        func.lead(TranscriptSegment.text)
-        .over(
-            partition_by=TranscriptSegment.video_id,
-            order_by=(TranscriptSegment.start_seconds.asc(), TranscriptSegment.id.asc()),
-        )
-        .label("context_after"),
-    ).where(TranscriptSegment.video_id.in_(video_ids)).subquery()
-
-    rows = db.execute(
-        select(
-            ordered_window.c.id,
-            ordered_window.c.context_before,
-            ordered_window.c.context_after,
-        ).where(ordered_window.c.id.in_(segment_ids))
-    ).all()
-
-    return {int(row.id): (row.context_before, row.context_after) for row in rows}
-
-
-# Check whether a segment contains the searched phrase as a whole word (for ranking best clips first).
-def _is_exact_word_match(text: str, query: str) -> bool:
-    pattern = rf"\b{re.escape(query)}\b"
-    return bool(re.search(pattern, text, re.IGNORECASE))
-
-
-# Run a GIN-indexed PostgreSQL Full-Text Search query and return (total_count, ranked_rows).
-def _query_segments_fts(
-    db: Session,
-    cleaned: str,
-    accent: str,
-    limit: int,
-    use_phrase: bool,
-) -> tuple[int, list[TranscriptSegment]]:
-    ts_vector = func.to_tsvector("english", TranscriptSegment.text)
-    ts_query = (
-        func.phraseto_tsquery("english", cleaned)
-        if use_phrase
-        else func.plainto_tsquery("english", cleaned)
-    )
-
-    filters = [ts_vector.op("@@")(ts_query)]
-    if accent != "all":
-        filters.append(ListeningVideo.accent == accent)
-
-    total_clips = int(
-        db.scalar(
-            select(func.count(TranscriptSegment.id))
-            .join(ListeningVideo, TranscriptSegment.video_id == ListeningVideo.id)
-            .where(*filters)
-        )
-        or 0
-    )
-    if total_clips == 0:
-        return 0, []
-
-    rows = list(
-        db.scalars(
-            select(TranscriptSegment)
-            .join(ListeningVideo, TranscriptSegment.video_id == ListeningVideo.id)
-            .options(selectinload(TranscriptSegment.video))
-            .where(*filters)
-            .order_by(
-                func.ts_rank(ts_vector, ts_query).desc(),
-                TranscriptSegment.id.asc(),
-            )
-            .limit(limit * 3)
-        ).all()
-    )
-    return total_clips, rows
-
-
-# Fallback search for stop words (e.g. 'the') or symbols (e.g. '100%') using escaped ILIKE / word boundaries.
-def _query_segments_fallback(
-    db: Session,
-    cleaned: str,
-    accent: str,
-    limit: int,
-) -> tuple[int, list[TranscriptSegment]]:
-    # For pure alphabetic queries (stop words like "the"), require whole-word boundaries so "art" won't match "start".
-    if re.fullmatch(r"[A-Za-z0-9' -]+", cleaned):
-        regex_pattern = rf"\m{re.escape(cleaned)}\M"
-        match_filter = TranscriptSegment.text.op("~*")(regex_pattern)
-    else:
-        escaped = _escape_like_pattern(cleaned)
-        match_filter = TranscriptSegment.text.ilike(f"%{escaped}%", escape="\\")
-
-    filters = [match_filter]
-    if accent != "all":
-        filters.append(ListeningVideo.accent == accent)
-
-    total_clips = int(
-        db.scalar(
-            select(func.count(TranscriptSegment.id))
-            .join(ListeningVideo, TranscriptSegment.video_id == ListeningVideo.id)
-            .where(*filters)
-        )
-        or 0
-    )
-    if total_clips == 0:
-        return 0, []
-
-    rows = list(
-        db.scalars(
-            select(TranscriptSegment)
-            .join(ListeningVideo, TranscriptSegment.video_id == ListeningVideo.id)
-            .options(selectinload(TranscriptSegment.video))
-            .where(*filters)
-            .order_by(TranscriptSegment.id.asc())
-            .limit(limit * 3)
-        ).all()
-    )
-    return total_clips, rows
-
-
-# Search indexed YouTube transcript segments in PostgreSQL using GIN Full-Text Search and accent filtering.
-def search_listening_clips(
-    db: Session,
-    query: str,
-    accent: str = "all",
-    limit: int = 10,
-) -> tuple[list[ListeningClip], int, int]:
-    cleaned = normalize_search_query(query)
-    indexed_video_count = int(db.scalar(select(func.count(ListeningVideo.id))) or 0)
-
-    if not cleaned or indexed_video_count == 0:
-        return [], 0, indexed_video_count
-
-    is_multi_word = len(cleaned.split()) > 1
-    total_clips = 0
-    candidate_rows: list[TranscriptSegment] = []
-
-    # 1. For multi-word queries, try exact adjacent phrase FTS first (uses GIN index).
-    if is_multi_word:
-        total_clips, candidate_rows = _query_segments_fts(
-            db, cleaned, accent, limit, use_phrase=True
-        )
-
-    # 2. Standard GIN-indexed Full-Text Search (matches word stems like speak/speaking).
-    if total_clips == 0:
-        total_clips, candidate_rows = _query_segments_fts(
-            db, cleaned, accent, limit, use_phrase=False
-        )
-
-    # 3. Fallback only when FTS yields 0 matches (e.g. stop words like "the" or symbols like "100%").
-    if total_clips == 0:
-        total_clips, candidate_rows = _query_segments_fallback(
-            db, cleaned, accent, limit
-        )
-
-    if total_clips == 0:
-        return [], 0, indexed_video_count
-
-    # Put exact whole-word matches ahead of stemmed matches while preserving PostgreSQL's ts_rank order.
-    ranked_candidates = [
-        row
-        for _, row in sorted(
-            enumerate(candidate_rows),
-            key=lambda pair: (0 if _is_exact_word_match(pair[1].text, cleaned) else 1, pair[0]),
-        )
-    ]
-
-    selected_rows: list[TranscriptSegment] = []
-    clips_per_video: dict[int, int] = {}
-
-    # Prefer up to 2 clips per video first so the user hears different speakers.
-    for row in ranked_candidates:
-        if clips_per_video.get(row.video_id, 0) < 2:
-            selected_rows.append(row)
-            clips_per_video[row.video_id] = clips_per_video.get(row.video_id, 0) + 1
-        if len(selected_rows) >= limit:
-            break
-
-    # If we still have room, fill with remaining matches.
-    if len(selected_rows) < limit:
-        selected_ids = {row.id for row in selected_rows}
-        for row in ranked_candidates:
-            if row.id not in selected_ids:
-                selected_rows.append(row)
-                selected_ids.add(row.id)
-            if len(selected_rows) >= limit:
-                break
-
-    context_map = _get_neighbor_contexts_batch(db, selected_rows)
-
-    clips: list[ListeningClip] = []
-    for row in selected_rows:
-        context_before, context_after = context_map.get(row.id, (None, None))
-        clips.append(
-            ListeningClip(
-                segment_id=row.id,
-                youtube_id=row.video.youtube_id,
-                video_title=row.video.title,
-                channel_name=row.video.channel_name,
-                accent=row.video.accent,
-                start_seconds=round(max(0.0, row.start_seconds - CLIP_LEAD_IN_SECONDS), 2),
-                exact_start_seconds=round(row.start_seconds, 2),
-                duration_seconds=round(row.duration_seconds, 2),
-                text=row.text,
-                context_before=context_before,
-                context_after=context_after,
-            )
-        )
-
-    return clips, total_clips, indexed_video_count

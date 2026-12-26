@@ -1,12 +1,11 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { ListeningClipPlayer } from "@/components/ListeningClipPlayer";
 import { usePracticeUser } from "@/components/PracticeShell";
-import { YouGlishWidget } from "@/components/YouGlishWidget";
 import { API_URL, apiFetch } from "@/lib/api";
 import {
   ACCENT_OPTIONS,
+  buildYouGlishUrl,
   formatAccentLabel,
   type AccentFilter,
   type ListeningSearchResponse,
@@ -60,7 +59,6 @@ export default function ListeningPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [audioMessage, setAudioMessage] = useState<string | null>(null);
-  const [showYouGlish, setShowYouGlish] = useState(false);
 
   useEffect(() => {
     tokenRef.current = token;
@@ -133,7 +131,6 @@ export default function ListeningPage() {
         const params = new URLSearchParams({
           word: cleaned,
           accent: selectedAccent,
-          limit: "10",
         });
         const data = await apiFetch<ListeningSearchResponse>(
           `/api/listening/search?${params.toString()}`,
@@ -142,13 +139,11 @@ export default function ListeningPage() {
           }
         );
         setResult(data);
-        // Automatically open YouGlish fallback only if our local index has 0 matching clips.
-        setShowYouGlish(data.clips.length === 0);
       } catch (err) {
         setSearchError(
           err instanceof Error
             ? err.message
-            : "Could not search listening clips right now."
+            : "Could not look up pronunciation right now."
         );
       } finally {
         setIsSearching(false);
@@ -234,6 +229,10 @@ export default function ListeningPage() {
 
   const quickWords =
     savedWords.length > 0 ? savedWords.map((item) => item.word) : SAMPLE_WORDS;
+  const trimmedInput = wordInput.trim();
+  const directYouGlishUrl = trimmedInput
+    ? buildYouGlishUrl(trimmedInput, accent)
+    : null;
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
@@ -247,12 +246,12 @@ export default function ListeningPage() {
             Listening Practice
           </h1>
           <p className="mt-1 text-sm text-fg-muted">
-            Search any English word to hear dictionary audio and real speakers
-            pronouncing it in context.
+            Search any English word to hear dictionary audio and jump straight
+            to real speakers on YouGlish.
           </p>
         </div>
         <span className="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-medium text-fg-secondary">
-          Hybrid Audio + Video Clips
+          Audio + YouGlish
         </span>
       </div>
 
@@ -272,11 +271,21 @@ export default function ListeningPage() {
           />
           <button
             type="submit"
-            disabled={isSearching || !wordInput.trim()}
+            disabled={isSearching || !trimmedInput}
             className="shrink-0 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-fg"
           >
             {isSearching ? "Searching..." : "Listen & Search"}
           </button>
+          {directYouGlishUrl && (
+            <a
+              href={directYouGlishUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-lg border border-line bg-surface-subtle px-4 py-2.5 text-center text-sm font-medium text-fg-secondary transition hover:border-line-hover hover:text-fg"
+            >
+              Open on YouGlish ↗
+            </a>
+          )}
         </form>
 
         {/* Accent Filter Pills */}
@@ -336,8 +345,8 @@ export default function ListeningPage() {
               Type a word above or tap one of your saved words to start listening
             </p>
             <p className="mt-1 text-xs text-fg-muted">
-              You will get instant audio pronunciation plus real YouTube clips
-              jumped to the exact sentence.
+              You will get instant dictionary audio pronunciation plus a direct
+              link to hear real speakers on YouGlish.
             </p>
           </div>
         )}
@@ -432,63 +441,55 @@ export default function ListeningPage() {
               )}
             </div>
 
-            {/* 2. Local Mini-YouGlish Clips */}
-            {result.clips.length > 0 ? (
-              <div className="space-y-3">
-                <ListeningClipPlayer
-                  key={`${result.query}-${result.accent}`}
-                  clips={result.clips}
-                  totalClips={result.total_clips}
-                  query={result.query}
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle bg-surface-subtle px-4 py-3">
-                  <p className="text-xs text-fg-muted">
-                    Want even more speakers saying &quot;{result.query}&quot;?
+            {/* 2. Direct YouGlish Redirect Card */}
+            <div className="rounded-xl border border-line bg-surface-subtle p-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+                    Real-World Video Examples
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowYouGlish((prev) => !prev)}
-                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg-secondary transition hover:border-line-hover hover:text-fg"
-                  >
-                    {showYouGlish
-                      ? "Hide YouGlish Fallback"
-                      : "More Clips on YouGlish"}
-                  </button>
+                  <h3 className="mt-1 text-base font-semibold text-fg">
+                    Hear real speakers say &quot;{result.query}&quot; on
+                    YouGlish
+                  </h3>
+                  <p className="mt-1 text-sm text-fg-muted">
+                    Opens YouGlish in a new tab filtered to{" "}
+                    <span className="font-medium text-fg">
+                      {result.accent === "all"
+                        ? "All English Accents"
+                        : `${formatAccentLabel(result.accent)} English`}
+                    </span>{" "}
+                    so you can browse unlimited real-world clips.
+                  </p>
                 </div>
-              </div>
-            ) : (
-              <div className="rounded-xl border border-line-subtle bg-surface-subtle p-4 text-sm text-fg-muted">
-                {result.indexed_video_count === 0 ? (
-                  <p>
-                    No local videos are indexed yet. Run{" "}
-                    <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-fg">
-                      make seed-listening
-                    </code>{" "}
-                    to index starter YouTube talks — using YouGlish fallback
-                    below in the meantime.
-                  </p>
-                ) : (
-                  <p>
-                    No matching clips found in your {result.indexed_video_count}{" "}
-                    indexed local videos for &quot;{result.query}&quot;
-                    {accent !== "all"
-                      ? ` (${formatAccentLabel(accent)} accent)`
-                      : ""}
-                    . Using YouGlish fallback below.
-                  </p>
-                )}
-              </div>
-            )}
 
-            {/* 3. On-Demand YouGlish Widget Fallback */}
-            {showYouGlish && (
-              <YouGlishWidget
-                key={`${result.query}-${accent}`}
-                word={result.query}
-                accent={accent}
-              />
-            )}
+                <a
+                  href={result.youglish_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg transition hover:bg-accent-hover"
+                >
+                  Practice on YouGlish ↗
+                </a>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line-subtle pt-3">
+                <span className="text-xs text-fg-subtle">
+                  Jump directly by accent:
+                </span>
+                {ACCENT_OPTIONS.map((option) => (
+                  <a
+                    key={option.value}
+                    href={buildYouGlishUrl(result.query, option.value)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-fg-secondary transition hover:border-line-hover hover:text-fg"
+                  >
+                    {option.label} ↗
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>

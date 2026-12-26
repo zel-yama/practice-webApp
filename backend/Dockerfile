@@ -12,11 +12,10 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Copy Alembic config, migrations, application code, and helper scripts
+# Copy Alembic config, migrations, and application code
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
-COPY scripts ./scripts
 
 # Run as a non-root user (container security best practice)
 RUN adduser --disabled-password --gecos "" appuser \

@@ -1,28 +1,24 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.orm import Session
 
 from app.api.routes.auth import get_current_user
-from app.db.session import get_db
 from app.models.user import User
 from app.schemas.listening import AccentFilter, ListeningSearchResponse
 from app.services.listening import (
+    build_youglish_url,
     fetch_pronunciation,
     fetch_pronunciation_audio,
     normalize_search_query,
-    search_listening_clips,
 )
 
 router = APIRouter()
 
 
-# Search dictionary pronunciation and indexed YouTube clips for an English word or short phrase.
+# Look up dictionary pronunciation details and build a direct YouGlish redirect URL for an English word or phrase.
 @router.get("/search", response_model=ListeningSearchResponse)
 def search_listening(
     word: str = Query(..., min_length=1, max_length=60),
     accent: AccentFilter = Query(default="all"),
-    limit: int = Query(default=10, ge=1, le=25),
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
 ) -> ListeningSearchResponse:
     _ = current_user
     cleaned_word = normalize_search_query(word)
@@ -33,20 +29,13 @@ def search_listening(
         )
 
     pronunciation = fetch_pronunciation(cleaned_word, preferred_accent=accent)
-    clips, total_clips, indexed_video_count = search_listening_clips(
-        db=db,
-        query=cleaned_word,
-        accent=accent,
-        limit=limit,
-    )
+    youglish_url = build_youglish_url(cleaned_word, accent=accent)
 
     return ListeningSearchResponse(
         query=cleaned_word,
         accent=accent,
         pronunciation=pronunciation,
-        clips=clips,
-        total_clips=total_clips,
-        indexed_video_count=indexed_video_count,
+        youglish_url=youglish_url,
     )
 
 
